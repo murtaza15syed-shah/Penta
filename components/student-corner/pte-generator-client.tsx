@@ -1,0 +1,267 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import {
+  Sparkles,
+  BookOpen,
+  Headphones,
+  Loader2,
+  ArrowRight,
+  Clock,
+  RefreshCw,
+  AlertCircle,
+} from 'lucide-react';
+import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+
+export const PTE_SEEN_TOPICS_KEY = 'penta_pte_seen_topics_v1';
+export const PTE_HISTORY_KEY = 'penta_pte_generated_tests_v1';
+
+interface StoredPteTest {
+  slug: string;
+  title: string;
+  category: string;
+  duration_minutes: number;
+  question_count: number;
+}
+
+export function readPteSeenTopics(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(PTE_SEEN_TOPICS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function appendPteSeenTopics(topics: string[]): void {
+  if (typeof window === 'undefined' || topics.length === 0) return;
+  try {
+    const existing = new Set(readPteSeenTopics());
+    for (const t of topics) {
+      if (t && t.trim()) existing.add(t.trim());
+    }
+    window.localStorage.setItem(PTE_SEEN_TOPICS_KEY, JSON.stringify(Array.from(existing).slice(-60)));
+  } catch {
+    // ignore
+  }
+}
+
+export function savePteGeneratedHistory(item: StoredPteTest): StoredPteTest[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(PTE_HISTORY_KEY);
+    const prev: StoredPteTest[] = raw ? JSON.parse(raw) : [];
+    const next = [item, ...prev.filter((x) => x.slug !== item.slug)].slice(0, 10);
+    window.localStorage.setItem(PTE_HISTORY_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return [];
+  }
+}
+
+export function PteGeneratorClient() {
+  const router = useRouter();
+  const [selectedModule, setSelectedModule] = useState<'Reading & Language' | 'Listening'>(
+    'Reading & Language'
+  );
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState('');
+  const [history, setHistory] = useState<StoredPteTest[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(PTE_HISTORY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setHistory(parsed);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  async function handleGenerate() {
+    if (generating) return;
+    setGenerating(true);
+    setError('');
+    try {
+      const seen_topics = readPteSeenTopics();
+      const res = await fetch('/api/student-corner/mock-tests/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          exam_type: 'PTE',
+          module: selectedModule,
+          seen_topics,
+        }),
+      });
+      const data = (await res.json()) as {
+        slug?: string;
+        title?: string;
+        category?: string;
+        duration_minutes?: number;
+        question_count?: number;
+        topic_ids?: string[];
+        error?: string;
+      };
+
+      if (!res.ok || !data.slug) {
+        setError(data.error || 'Could not generate a new PTE test right now.');
+        return;
+      }
+
+      if (Array.isArray(data.topic_ids)) appendPteSeenTopics(data.topic_ids);
+      const updated = savePteGeneratedHistory({
+        slug: data.slug,
+        title: data.title || `PTE Academic ${selectedModule} — Unique Test`,
+        category: data.category || selectedModule,
+        duration_minutes: data.duration_minutes || (selectedModule === 'Listening' ? 12 : 18),
+        question_count: data.question_count || (selectedModule === 'Listening' ? 6 : 10),
+      });
+      setHistory(updated);
+      router.push(`/student-corner/pte/${data.slug}`);
+    } catch {
+      setError('Network error while generating your PTE mock test.');
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gold-300 bg-gradient-to-br from-navy-800 via-navy-700 to-navy-800 p-6 text-white shadow-lg sm:p-8">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-500/20 px-3 py-1 text-xs font-semibold text-gold-300 ring-1 ring-gold-400/40">
+        <Sparkles className="h-3.5 w-3.5" /> Unlimited Unique PTE Academic Tests
+      </span>
+      <h2 className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
+        Generate a Brand-New PTE Academic Mock Test
+      </h2>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-navy-100">
+        Generate fresh PTE Reading &amp; Grammar passages or Listening Highlight Correct Summary
+        lectures scored on the 10–90 practice scale — avoiding topics you have already practiced.
+      </p>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setSelectedModule('Reading & Language')}
+          className={`flex items-start gap-3.5 rounded-xl border p-4 text-left transition ${
+            selectedModule === 'Reading & Language'
+              ? 'border-gold-400 bg-white/15 ring-2 ring-gold-400/40'
+              : 'border-white/15 bg-white/5 hover:bg-white/10'
+          }`}
+        >
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-500 text-navy-950">
+            <BookOpen className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-white">PTE Reading &amp; Language</p>
+            <p className="mt-0.5 text-xs text-gold-300">18 Minutes • 2 Parts • 10–90 Scale</p>
+            <p className="mt-1 text-xs text-navy-100">
+              Fresh academic comprehension passage, vocabulary in context &amp; collocation grammar
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedModule('Listening')}
+          className={`flex items-start gap-3.5 rounded-xl border p-4 text-left transition ${
+            selectedModule === 'Listening'
+              ? 'border-gold-400 bg-white/15 ring-2 ring-gold-400/40'
+              : 'border-white/15 bg-white/5 hover:bg-white/10'
+          }`}
+        >
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-500 text-navy-950">
+            <Headphones className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-white">PTE Listening &amp; Summary</p>
+            <p className="mt-0.5 text-xs text-gold-300">12 Minutes • 2 Lectures • 10–90 Scale</p>
+            <p className="mt-1 text-xs text-navy-100">
+              Fresh university lecture audio scripts with Highlight Correct Summary &amp; MCQ tasks
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-navy-200">
+          Free guest access • Instant 10–90 practice score estimate &amp; explanations
+        </p>
+        <RectangleButtons
+          variant="launch-button"
+          mode="dark"
+          hue={0}
+          saturation={1}
+          brightness={1}
+          size="md"
+          type="button"
+          onClick={handleGenerate}
+          disabled={generating}
+          leadingIcon={
+            generating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )
+          }
+          showIcon={!generating}
+        >
+          {generating ? 'Generating Fresh PTE Test…' : `Generate New Unique PTE ${selectedModule} Test`}
+        </RectangleButtons>
+      </div>
+
+      {error && (
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-400/50 bg-red-950/60 px-4 py-3 text-xs text-red-100">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {history.length > 0 && (
+        <div className="mt-6 border-t border-white/15 pt-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-gold-300">
+              Your Generated PTE Tests ({history.length})
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                window.localStorage.removeItem(PTE_HISTORY_KEY);
+                window.localStorage.removeItem(PTE_SEEN_TOPICS_KEY);
+                setHistory([]);
+              }}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-navy-200 hover:text-gold-300"
+            >
+              <RefreshCw className="h-3 w-3" /> Reset History
+            </button>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {history.slice(0, 6).map((item) => (
+              <Link
+                key={item.slug}
+                href={`/student-corner/pte/${item.slug}`}
+                className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs transition hover:border-gold-400/60 hover:bg-white/10"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-white">{item.title}</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-navy-200">
+                    <span>{item.category}</span>
+                    <span>•</span>
+                    <Clock className="h-3 w-3" />
+                    <span>{item.duration_minutes}m</span>
+                  </p>
+                </div>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gold-400" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
