@@ -142,6 +142,8 @@ export default async function AboutPage() {
                       <img
                         src={member.photo_url}
                         alt={member.name}
+                        loading="lazy"
+                        decoding="async"
                         className="mb-4 h-20 w-20 rounded-full object-cover"
                       />
                     )}

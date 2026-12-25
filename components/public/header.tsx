@@ -375,235 +375,235 @@ export function Header({
                 </a>
               )}
 
-            <RectangleButtons
-              variant="launch-button"
-              mode="dark"
-              hue={0}
-              saturation={1}
-              brightness={1}
-              size="sm"
-              href={wa.configured ? wa.href : '/contact'}
-              external={wa.configured}
-              className="hidden whitespace-nowrap sm:inline-flex"
-              surfaceClassName="2xl:px-5"
-            >
-              Get Free Consultation
-            </RectangleButtons>
+              <RectangleButtons
+                variant="launch-button"
+                mode="dark"
+                hue={0}
+                saturation={1}
+                brightness={1}
+                size="sm"
+                href={wa.configured ? wa.href : '/contact'}
+                external={wa.configured}
+                className="hidden whitespace-nowrap sm:inline-flex"
+                surfaceClassName="2xl:px-5"
+              >
+                Get Free Consultation
+              </RectangleButtons>
 
-            {/* Mobile / Tablet Menu Button */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-expanded={mobileOpen}
-              aria-controls="penta-mobile-nav"
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 xl:hidden"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* MOBILE & TABLET RIGHT-TO-LEFT SLIDE-IN DRAWER (1/3 SCREEN + BLURRED BACKDROP) */}
-      <div
-        aria-hidden={!mobileOpen}
-        className={`fixed inset-0 z-[60] xl:hidden ${mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
-      >
-        {/* Blurred main page backdrop */}
-        <div
-          onClick={() => setMobileOpen(false)}
-          className={`fixed inset-0 bg-navy-950/35 backdrop-blur-md transition-opacity duration-300 ${mobileOpen ? 'opacity-100' : 'opacity-0'
-            }`}
-        />
-
-        {/* Slide-in right drawer covering 1/3 of the viewport */}
-        <nav
-          id="penta-mobile-nav"
-          aria-label="Mobile navigation"
-          className={`fixed right-0 top-0 flex h-full w-1/3 min-w-[175px] max-w-[300px] flex-col border-l border-navy-100 bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-out ${mobileOpen ? 'visible translate-x-0' : 'invisible translate-x-full'
-            }`}
-        >
-          <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-navy-100 px-3.5 sm:px-4">
-            <span className="font-heading text-base font-semibold tracking-wide text-navy-700">
-              Menu
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-navy-50 text-navy-700 transition-colors hover:bg-navy-700 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3 sm:px-3.5">
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className={`block rounded-xl px-3 py-2 text-xs font-medium transition-colors sm:text-sm ${isActive('/')
-                ? 'bg-navy-700 font-semibold text-gold-400'
-                : 'text-charcoal hover:bg-offwhite hover:text-navy-700'
-                }`}
-            >
-              Home
-            </Link>
-
-            <Link
-              href="/about"
-              onClick={() => setMobileOpen(false)}
-              className={`block rounded-xl px-3 py-2 text-xs font-medium transition-colors sm:text-sm ${isActive('/about')
-                ? 'bg-navy-700 font-semibold text-gold-400'
-                : 'text-charcoal hover:bg-offwhite hover:text-navy-700'
-                }`}
-            >
-              About Us
-            </Link>
-
-            {/* Mobile Services Accordion */}
-            <div>
+              {/* Mobile / Tablet Menu Button */}
               <button
                 type="button"
-                aria-expanded={mobileSubmenu === 'services'}
-                onClick={() =>
-                  setMobileSubmenu((curr) => (curr === 'services' ? null : 'services'))
-                }
-                className={`flex w-full items-center justify-between gap-1 rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors sm:text-sm ${isActive('/services')
-                  ? 'bg-navy-700 font-semibold text-gold-400'
-                  : 'text-charcoal hover:bg-offwhite hover:text-navy-700'
-                  }`}
+                onClick={() => setMobileOpen((v) => !v)}
+                aria-expanded={mobileOpen}
+                aria-controls="penta-mobile-nav"
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 xl:hidden"
               >
-                <span className="truncate">Services</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${mobileSubmenu === 'services' ? 'rotate-180' : ''
-                    }`}
-                />
+                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
-              {mobileSubmenu === 'services' && (
-                <div className="mt-1 space-y-0.5 rounded-xl bg-offwhite p-1.5">
-                  {services.map((service) => (
-                    <Link
-                      key={service.slug}
-                      href={`/services/${service.slug}`}
-                      onClick={() => setMobileOpen(false)}
-                      className="block rounded-lg px-2.5 py-1.5 text-xs text-charcoal transition-colors hover:bg-white hover:text-navy-700"
-                    >
-                      {service.title}
-                    </Link>
-                  ))}
-                  <Link
-                    href="/services"
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-lg px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-700 hover:bg-white"
-                  >
-                    All Services →
-                  </Link>
-                </div>
-              )}
             </div>
-
-            {/* Mobile Study Destinations Accordion */}
-            <div>
-              <button
-                type="button"
-                aria-expanded={mobileSubmenu === 'destinations'}
-                onClick={() =>
-                  setMobileSubmenu((curr) =>
-                    curr === 'destinations' ? null : 'destinations'
-                  )
-                }
-                className={`flex w-full items-center justify-between gap-1 rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors sm:text-sm ${isActive('/destinations')
-                  ? 'bg-navy-700 font-semibold text-gold-400'
-                  : 'text-charcoal hover:bg-offwhite hover:text-navy-700'
-                  }`}
-              >
-                <span className="truncate">Destinations</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${mobileSubmenu === 'destinations' ? 'rotate-180' : ''
-                    }`}
-                />
-              </button>
-              {mobileSubmenu === 'destinations' && (
-                <div className="mt-1 space-y-0.5 rounded-xl bg-offwhite p-1.5">
-                  {destinations.map((dest) => (
-                    <Link
-                      key={dest.slug}
-                      href={`/destinations/${dest.slug}`}
-                      onClick={() => setMobileOpen(false)}
-                      className="block rounded-lg px-2.5 py-1.5 text-xs text-charcoal transition-colors hover:bg-white hover:text-navy-700"
-                    >
-                      {dest.name}
-                    </Link>
-                  ))}
-                  <Link
-                    href="/destinations"
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-lg px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-700 hover:bg-white"
-                  >
-                    All Destinations →
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            {[
-              { href: '/universities', label: 'Universities' },
-              { href: '/courses', label: 'Courses' },
-              { href: '/scholarships', label: 'Scholarships' },
-              { href: '/student-corner', label: 'AI Student Corner' },
-              { href: '/contact', label: 'Contact Us' },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`block rounded-xl px-3 py-2 text-xs font-medium transition-colors sm:text-sm ${isActive(item.href)
-                  ? 'bg-navy-700 font-semibold text-gold-400'
-                  : 'text-charcoal hover:bg-offwhite hover:text-navy-700'
-                  }`}
-              >
-                {item.label}
-              </Link>
-            ))}
           </div>
+        </header>
 
-          {/* Drawer Footer: Contact Number & Gold Consultation CTA */}
-          <div className="shrink-0 space-y-2 border-t border-navy-100 bg-offwhite/60 p-3">
-            {displayPhone && (
-              <a
-                href={phoneHref}
-                target={isPhoneWhatsApp ? '_blank' : undefined}
-                rel={isPhoneWhatsApp ? 'noopener noreferrer' : undefined}
-                className="flex items-center justify-center gap-1.5 rounded-full border border-navy-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-navy-700 sm:text-xs"
-              >
-                {isPhoneWhatsApp ? (
-                  <MessageCircle className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
-                ) : (
-                  <Phone className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
+          {/* MOBILE & TABLET RIGHT-TO-LEFT SLIDE-IN DRAWER (70% SCREEN + BLURRED BACKDROP) */}
+          <div
+            aria-hidden={!mobileOpen}
+            className={`fixed inset-0 z-[60] xl:hidden ${mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+          >
+            {/* Blurred main page backdrop */}
+            <div
+              onClick={() => setMobileOpen(false)}
+              className={`fixed inset-0 bg-navy-950/35 backdrop-blur-md transition-opacity duration-300 ${mobileOpen ? 'opacity-100' : 'opacity-0'
+                }`}
+            />
+
+            {/* Slide-in right drawer covering 70% of the viewport */}
+            <nav
+              id="penta-mobile-nav"
+              aria-label="Mobile navigation"
+              className={`fixed right-0 top-0 flex h-full w-[70%] flex-col border-l border-white/40 bg-white/80 shadow-2xl backdrop-blur-xl transition-[transform,visibility] duration-300 ease-out ${mobileOpen ? 'visible translate-x-0' : 'invisible translate-x-full'
+                }`}
+            >
+              <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-navy-100 px-3.5 sm:px-4">
+                <span className="font-heading text-base font-semibold tracking-wide text-navy-700">
+                  Menu
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-navy-50 text-navy-700 transition-colors hover:bg-navy-700 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex-1 space-y-1 overflow-y-auto px-3 py-3 sm:px-4">
+                <Link
+                  href="/"
+                  onClick={() => setMobileOpen(false)}
+                  className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${isActive('/')
+                    ? 'bg-navy-700 font-semibold text-gold-400'
+                    : 'text-charcoal hover:bg-white/60 hover:text-navy-700'
+                    }`}
+                >
+                  Home
+                </Link>
+
+                <Link
+                  href="/about"
+                  onClick={() => setMobileOpen(false)}
+                  className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${isActive('/about')
+                    ? 'bg-navy-700 font-semibold text-gold-400'
+                    : 'text-charcoal hover:bg-white/60 hover:text-navy-700'
+                    }`}
+                >
+                  About Us
+                </Link>
+
+                {/* Mobile Services Accordion */}
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={mobileSubmenu === 'services'}
+                    onClick={() =>
+                      setMobileSubmenu((curr) => (curr === 'services' ? null : 'services'))
+                    }
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${isActive('/services')
+                      ? 'bg-navy-700 font-semibold text-gold-400'
+                      : 'text-charcoal hover:bg-white/60 hover:text-navy-700'
+                      }`}
+                  >
+                    <span className="truncate">Services</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 transition-transform duration-150 ${mobileSubmenu === 'services' ? 'rotate-180' : ''
+                        }`}
+                    />
+                  </button>
+                  {mobileSubmenu === 'services' && (
+                    <div className="mt-1 space-y-0.5 rounded-xl border border-white/60 bg-white/45 p-1.5 backdrop-blur-xl">
+                      {services.map((service) => (
+                        <Link
+                          key={service.slug}
+                          href={`/services/${service.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-xs text-charcoal transition-colors hover:bg-navy-700/10 hover:text-navy-700 sm:text-sm"
+                        >
+                          {service.title}
+                        </Link>
+                      ))}
+                      <Link
+                        href="/services"
+                        onClick={() => setMobileOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gold-700 hover:bg-navy-700/10"
+                      >
+                        All Services →
+                      </Link>
+                    </div>
+                  )}
+                </div>
+
+                {/* Mobile Study Destinations Accordion */}
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={mobileSubmenu === 'destinations'}
+                    onClick={() =>
+                      setMobileSubmenu((curr) =>
+                        curr === 'destinations' ? null : 'destinations'
+                      )
+                    }
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${isActive('/destinations')
+                      ? 'bg-navy-700 font-semibold text-gold-400'
+                      : 'text-charcoal hover:bg-white/60 hover:text-navy-700'
+                      }`}
+                  >
+                    <span className="truncate">Study Destinations</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 transition-transform duration-150 ${mobileSubmenu === 'destinations' ? 'rotate-180' : ''
+                        }`}
+                    />
+                  </button>
+                  {mobileSubmenu === 'destinations' && (
+                    <div className="mt-1 space-y-0.5 rounded-xl border border-white/60 bg-white/45 p-1.5 backdrop-blur-xl">
+                      {destinations.map((dest) => (
+                        <Link
+                          key={dest.slug}
+                          href={`/destinations/${dest.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-xs text-charcoal transition-colors hover:bg-navy-700/10 hover:text-navy-700 sm:text-sm"
+                        >
+                          {dest.name}
+                        </Link>
+                      ))}
+                      <Link
+                        href="/destinations"
+                        onClick={() => setMobileOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gold-700 hover:bg-navy-700/10"
+                      >
+                        All Destinations →
+                      </Link>
+                    </div>
+                  )}
+                </div>
+
+                {[
+                  { href: '/universities', label: 'Universities' },
+                  { href: '/courses', label: 'Courses' },
+                  { href: '/scholarships', label: 'Scholarships' },
+                  { href: '/student-corner', label: 'AI Student Corner' },
+                  { href: '/contact', label: 'Contact Us' },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${isActive(item.href)
+                      ? 'bg-navy-700 font-semibold text-gold-400'
+                      : 'text-charcoal hover:bg-white/60 hover:text-navy-700'
+                      }`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+
+              {/* Drawer Footer: Contact Number & Gold Consultation CTA */}
+              <div className="shrink-0 space-y-2.5 border-t border-navy-100/70 bg-white/40 p-3.5 backdrop-blur-md">
+                {displayPhone && (
+                  <a
+                    href={phoneHref}
+                    target={isPhoneWhatsApp ? '_blank' : undefined}
+                    rel={isPhoneWhatsApp ? 'noopener noreferrer' : undefined}
+                    className="flex items-center justify-center gap-2 rounded-full border border-navy-200/70 bg-white/80 px-3 py-2 text-xs font-semibold text-navy-700"
+                  >
+                    {isPhoneWhatsApp ? (
+                      <MessageCircle className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
+                    ) : (
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden="true" />
+                    )}
+                    <span className="truncate">{displayPhone}</span>
+                  </a>
                 )}
-                <span className="truncate">{displayPhone}</span>
-              </a>
-            )}
 
-            <RectangleButtons
-              variant="launch-button"
-              mode="dark"
-              hue={0}
-              saturation={1}
-              brightness={1}
-              size="sm"
-              fullWidth
-              href={wa.configured ? wa.href : '/contact'}
-              external={wa.configured}
-              onClick={() => setMobileOpen(false)}
-            >
-              Free Consultation
-            </RectangleButtons>
+                <RectangleButtons
+                  variant="launch-button"
+                  mode="dark"
+                  hue={0}
+                  saturation={1}
+                  brightness={1}
+                  size="sm"
+                  fullWidth
+                  href={wa.configured ? wa.href : '/contact'}
+                  external={wa.configured}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Get Free Consultation
+                </RectangleButtons>
+              </div>
+            </nav>
           </div>
-        </nav>
-      </div>
-    </>
+        </>
   );
 }

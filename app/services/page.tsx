@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { getServices, getSiteSettings } from '@/lib/content';
 import { buildWhatsAppLink, WHATSAPP_MESSAGES } from '@/lib/whatsapp';
 import { PublicLayout } from '@/components/public/public-layout';
 import { PageHero } from '@/components/public/page-hero';
-import { InteractiveLinkCard } from '@/components/public/interactive-icon-badge';
+import { ServicesShowcase } from '@/components/public/services-showcase';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
 
 export const revalidate = 0;
@@ -32,28 +31,11 @@ export default async function ServicesPage() {
 
       <section className="bg-offwhite py-14 lg:py-20">
         <div className="container-penta">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
-              <InteractiveLinkCard
-                key={s.id}
-                href={`/services/${s.slug}`}
-                icon={s.icon}
-                badgeClassName="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-navy-700 text-gold-400"
-                iconClassName="h-6 w-6"
-                cardClassName="flex flex-col rounded-2xl border border-navy-100 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-gold-300 hover:shadow-lg"
-              >
-                <h2 className="mt-5 text-xl font-semibold text-navy-700 group-hover:text-gold-600">
-                  {s.title}
-                </h2>
-                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {s.short_description}
-                </p>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-700 group-hover:text-gold-600">
-                  Learn More <ArrowRight className="h-4 w-4" />
-                </span>
-              </InteractiveLinkCard>
-            ))}
-          </div>
+          <ServicesShowcase
+            services={services}
+            tone="light"
+            showAllServicesLink={false}
+          />
 
           <div className="mt-14 rounded-2xl border border-navy-100 bg-white p-8 text-center shadow-sm">
             <h2 className="text-2xl font-semibold text-navy-700">

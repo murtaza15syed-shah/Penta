@@ -54,6 +54,112 @@
   .container-penta {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
+  .penta-scroll-strip {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .penta-scroll-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .penta-marquee-track {
+    animation: marquee var(--marquee-duration, 28s) linear infinite;
+    will-change: transform;
+  }
+  .penta-marquee-wrap:hover .penta-marquee-track,
+  .penta-marquee-wrap:focus-within .penta-marquee-track,
+  .penta-marquee-paused {
+    animation-play-state: paused;
+  }
+  .penta-orbit-cw {
+    animation: penta-orbit-cw 28s linear infinite;
+  }
+  .penta-orbit-ccw {
+    animation: penta-orbit-ccw 20s linear infinite;
+  }
+  .penta-float-slow {
+    animation: penta-float-slow 5.5s ease-in-out infinite;
+  }
+  .penta-service-reveal {
+    animation: penta-service-reveal 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .penta-stage-progress {
+    transform-origin: left center;
+    animation: penta-stage-progress var(--stage-duration, 6000ms) linear forwards;
+  }
+  .penta-stage-paused .penta-stage-progress {
+    animation-play-state: paused;
+  }
+  .penta-wave-bar {
+    animation: penta-wave-bar 1.8s ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+
+@keyframes penta-wave-bar {
+  0%, 100% {
+    transform: scaleY(0.45);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes penta-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes penta-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes penta-float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes penta-service-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes penta-stage-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penta-marquee-wrap {
+    overflow-x: auto;
+  }
+  .penta-marquee-track {
+    animation: none !important;
+  }
 }
 
 /* Desktop cursor pop-up on icon badges (hover-capable pointers only) */
@@ -79,7 +185,7 @@
 
 /* Site-wide cursor pop-up for every functioning button and button-styled CTA (hover-capable pointers only) */
 @media (hover: hover) and (pointer: fine) {
-  button:not(:disabled):not(.penta-launch-btn),
+  button:not(:disabled):not(.penta-launch-btn):not(.penta-select-trigger):not(.penta-select-option),
   input[type='submit']:not(:disabled),
   input[type='button']:not(:disabled),
   a[class*='rounded-full']:not([role='menuitem']):not(.penta-dest-card):not(.penta-launch-btn),
@@ -96,7 +202,7 @@
     will-change: transform;
   }
 
-  button:not(:disabled):not(.penta-launch-btn):hover,
+  button:not(:disabled):not(.penta-launch-btn):not(.penta-select-trigger):not(.penta-select-option):hover,
   input[type='submit']:not(:disabled):hover,
   input[type='button']:not(:disabled):hover,
   a[class*='rounded-full']:not([role='menuitem']):not(.penta-dest-card):not(.penta-launch-btn):hover,
@@ -108,7 +214,7 @@
     box-shadow: 0 10px 22px -8px rgba(18, 52, 90, 0.28), 0 4px 10px -2px rgba(217, 164, 65, 0.24);
   }
 
-  button:not(:disabled):not(.penta-launch-btn):active,
+  button:not(:disabled):not(.penta-launch-btn):not(.penta-select-trigger):not(.penta-select-option):active,
   input[type='submit']:not(:disabled):active,
   input[type='button']:not(:disabled):active,
   a[class*='rounded-full']:not([role='menuitem']):not(.penta-dest-card):not(.penta-launch-btn):active,
@@ -132,7 +238,7 @@
   }
 
   /* Keep full-width button cards & inputs cleanly inside container edges */
-  button[class*='w-full']:not(:disabled):not(.penta-launch-btn):hover,
+  button[class*='w-full']:not(:disabled):not(.penta-launch-btn):not(.penta-select-trigger):not(.penta-select-option):hover,
   a[class*='w-full'][class*='rounded-']:not(.penta-dest-card):not(.penta-launch-btn):hover {
     transform: translateY(-3px) scale(1.018);
   }

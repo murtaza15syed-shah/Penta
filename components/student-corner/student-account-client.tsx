@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { MockTestAttempt, StudentUser } from '@/lib/types';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 interface AiSubmissionItem {
   id: string;
@@ -321,15 +322,15 @@ export function StudentAccountClient() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-navy-700">Target Test</label>
-                <select
+                <TransparentSelect
                   value={targetTest}
                   onChange={(e) => setTargetTest(e.target.value as 'IELTS' | 'PTE' | 'Both')}
-                  className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                  className="h-10 w-full rounded-lg px-3 text-sm"
                 >
                   <option value="IELTS">IELTS</option>
                   <option value="PTE">PTE</option>
                   <option value="Both">Both</option>
-                </select>
+                </TransparentSelect>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-navy-700">

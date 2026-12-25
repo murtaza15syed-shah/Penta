@@ -48,6 +48,7 @@ interface InteractiveWhyCardProps {
   icon: string;
   title: string;
   description: string;
+  className?: string;
 }
 
 /**
@@ -59,6 +60,7 @@ export function InteractiveWhyCard({
   icon,
   title,
   description,
+  className = '',
 }: InteractiveWhyCardProps) {
   const [shaking, setShaking] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,10 +80,10 @@ export function InteractiveWhyCard({
       onPointerDown={(e) => {
         if (e.pointerType === 'touch') triggerTouchShake();
       }}
-      className="group rounded-xl border border-navy-100 bg-white p-6 text-charcoal shadow-sm transition hover:border-gold-300 hover:shadow-md"
+      className={`group rounded-xl border border-navy-100 bg-white p-6 text-charcoal shadow-sm transition hover:border-gold-300 hover:shadow-md ${className}`}
     >
       <span
-        className={`penta-icon-badge inline-flex h-11 w-11 items-center justify-center rounded-lg bg-navy-50 text-gold-600 ${
+        className={`penta-icon-badge inline-flex h-11 w-11 items-center justify-center rounded-lg bg-navy-700 text-gold-400 ${
           shaking ? 'animate-icon-shake' : ''
         }`}
       >
@@ -90,59 +92,6 @@ export function InteractiveWhyCard({
       <h3 className="mt-4 text-base font-semibold text-navy-700">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
     </div>
-  );
-}
-
-interface InteractiveLinkCardProps {
-  href: string;
-  icon: string;
-  badgeClassName: string;
-  iconClassName?: string;
-  cardClassName: string;
-  children: React.ReactNode;
-}
-
-/**
- * Link card (used for Our Services, Popular Courses, AI Student Corner):
- * - Desktop hover over the card or icon pops the icon upward smoothly.
- * - Mobile tap anywhere on the card or icon immediately shakes the icon.
- */
-export function InteractiveLinkCard({
-  href,
-  icon,
-  badgeClassName,
-  iconClassName = 'h-5 w-5',
-  cardClassName,
-  children,
-}: InteractiveLinkCardProps) {
-  const [shaking, setShaking] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  function triggerTouchShake() {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setShaking(false);
-    requestAnimationFrame(() => {
-      setShaking(true);
-      timerRef.current = setTimeout(() => setShaking(false), 500);
-    });
-  }
-
-  return (
-    <Link
-      href={href}
-      onTouchStart={triggerTouchShake}
-      onPointerDown={(e) => {
-        if (e.pointerType === 'touch') triggerTouchShake();
-      }}
-      className={`group ${cardClassName}`}
-    >
-      <span
-        className={`penta-icon-badge ${badgeClassName} ${shaking ? 'animate-icon-shake' : ''}`}
-      >
-        <Icon name={icon} className={iconClassName} />
-      </span>
-      {children}
-    </Link>
   );
 }
 
@@ -185,61 +134,5 @@ export function InteractiveDestinationCard({
     >
       {children}
     </Link>
-  );
-}
-
-interface InteractiveTouchIconCardProps {
-  icon: string;
-  badgeClassName: string;
-  iconClassName?: string;
-  cardClassName: string;
-  headerRight?: React.ReactNode;
-  children: React.ReactNode;
-}
-
-/**
- * Non-link card with interactive icon badge (used in Courses Directory where
- * cards contain multiple inner links/CTAs):
- * - Desktop hover anywhere on the card pops the icon upward smoothly.
- * - Mobile tap anywhere on the card immediately shakes the icon.
- */
-export function InteractiveTouchIconCard({
-  icon,
-  badgeClassName,
-  iconClassName = 'h-6 w-6',
-  cardClassName,
-  headerRight,
-  children,
-}: InteractiveTouchIconCardProps) {
-  const [shaking, setShaking] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  function triggerTouchShake() {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setShaking(false);
-    requestAnimationFrame(() => {
-      setShaking(true);
-      timerRef.current = setTimeout(() => setShaking(false), 500);
-    });
-  }
-
-  return (
-    <div
-      onTouchStart={triggerTouchShake}
-      onPointerDown={(e) => {
-        if (e.pointerType === 'touch') triggerTouchShake();
-      }}
-      className={`group ${cardClassName}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <span
-          className={`penta-icon-badge ${badgeClassName} ${shaking ? 'animate-icon-shake' : ''}`}
-        >
-          <Icon name={icon} className={iconClassName} />
-        </span>
-        {headerRight}
-      </div>
-      {children}
-    </div>
   );
 }

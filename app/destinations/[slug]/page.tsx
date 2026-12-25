@@ -25,7 +25,7 @@ import { buildWhatsAppLink, WHATSAPP_MESSAGES } from '@/lib/whatsapp';
 import { PublicLayout } from '@/components/public/public-layout';
 import { PageHero } from '@/components/public/page-hero';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
-import { Icon } from '@/components/public/icon';
+import { getCourseImageUrl } from '@/lib/course-images';
 import type { DestinationFaq } from '@/lib/types';
 
 export const revalidate = 0;
@@ -250,13 +250,22 @@ export default async function DestinationDetailPage({
                   <Link
                     key={course.id}
                     href={`/courses/${course.slug}`}
-                    className="flex items-start gap-3 rounded-xl border border-navy-100 p-4 transition hover:border-gold-300 hover:bg-offwhite"
+                    className="group flex items-center gap-3.5 overflow-hidden rounded-xl border border-navy-100 p-3 transition hover:border-gold-300 hover:bg-offwhite"
                   >
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-100 text-gold-700">
-                      <Icon name={course.icon} className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-navy-700">{course.name}</h3>
+                    <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-navy-900">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={getCourseImageUrl(course)}
+                        alt={course.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-semibold text-navy-700 group-hover:text-gold-700">
+                        {course.name}
+                      </h3>
                       <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
                         {course.description}
                       </p>

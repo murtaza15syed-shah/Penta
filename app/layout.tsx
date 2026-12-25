@@ -45,6 +45,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${heading.variable} ${sans.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://images.pexels.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://images.pexels.com" />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -84,6 +84,22 @@ export async function POST(
     payload.last_updated = new Date().toISOString();
   }
 
+  if (params.resource === 'universities' && payload.is_featured === true) {
+    const { count } = await getSupabaseAdmin()
+      .from('universities')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_featured', true);
+    if ((count ?? 0) >= 4) {
+      return NextResponse.json(
+        {
+          error:
+            'You can show at most 4 universities on the homepage. Please remove one from the homepage before adding another.',
+        },
+        { status: 400 }
+      );
+    }
+  }
+
   const { data, error } = await getSupabaseAdmin()
     .from(cfg.table)
     .insert(payload)

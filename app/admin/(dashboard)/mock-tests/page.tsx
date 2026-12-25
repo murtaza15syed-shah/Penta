@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { MockTest, MockTestQuestion, MockTestSection } from '@/lib/types';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 type AdminMockTest = MockTest & { questions: MockTestQuestion[] };
 
@@ -333,16 +334,16 @@ export default function AdminMockTestsPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Exam Type *</label>
-              <select
+              <TransparentSelect
                 value={editing.exam_type}
                 onChange={(e) =>
                   setEditing({ ...editing, exam_type: e.target.value as 'IELTS' | 'PTE' })
                 }
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="IELTS">IELTS</option>
                 <option value="PTE">PTE</option>
-              </select>
+              </TransparentSelect>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Category *</label>
@@ -370,17 +371,17 @@ export default function AdminMockTestsPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Difficulty</label>
-              <select
+              <TransparentSelect
                 value={editing.difficulty}
                 onChange={(e) => setEditing({ ...editing, difficulty: e.target.value })}
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="Cambridge Academic Band 5.0–9.0">Cambridge Academic Band 5.0–9.0</option>
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
                 <option value="Upper-Intermediate">Upper-Intermediate</option>
                 <option value="Advanced">Advanced</option>
-              </select>
+              </TransparentSelect>
             </div>
           </div>
 
@@ -548,22 +549,22 @@ export default function AdminMockTestsPage() {
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gold-100 text-xs font-bold text-gold-800">
                     {idx + 1}
                   </span>
-                  <select
+                  <TransparentSelect
                     value={q.section_index}
                     onChange={(e) => {
                       const next = [...editing.questions];
                       next[idx] = { ...next[idx], section_index: Number(e.target.value) };
                       setEditing({ ...editing, questions: next });
                     }}
-                    className="h-8 rounded-lg border border-input bg-offwhite px-2 text-xs"
+                    className="h-8 rounded-lg px-2.5 text-xs"
                   >
                     {editing.sections.map((s, sIdx) => (
                       <option key={sIdx} value={sIdx}>
                         Part {sIdx + 1}: {s.title || 'Section'}
                       </option>
                     ))}
-                  </select>
-                  <select
+                  </TransparentSelect>
+                  <TransparentSelect
                     value={q.question_type}
                     onChange={(e) => {
                       const next = [...editing.questions];
@@ -573,12 +574,12 @@ export default function AdminMockTestsPage() {
                       };
                       setEditing({ ...editing, questions: next });
                     }}
-                    className="h-8 rounded-lg border border-input bg-offwhite px-2 text-xs"
+                    className="h-8 rounded-lg px-2.5 text-xs"
                   >
                     <option value="mcq">Multiple Choice</option>
                     <option value="true_false_ng">True / False / Not Given</option>
                     <option value="fill_blank">Fill in the Blank</option>
-                  </select>
+                  </TransparentSelect>
                   {editing.questions.length > 1 && (
                     <button
                       type="button"

@@ -15,6 +15,7 @@ import {
 import type { WritingFeedback } from '@/lib/ai';
 import type { GeneratedWritingTask, WritingFormatType } from '@/lib/assessment-generators';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 const SEEN_WRITING_KEY = 'penta_writing_seen_topics_v1';
 
@@ -290,14 +291,14 @@ export function WritingPracticeClient({ aiConfigured: _aiConfigured }: { aiConfi
 
             {customMode ? (
               <div className="mt-4 space-y-3">
-                <select
+                <TransparentSelect
                   value={customExam}
                   onChange={(e) => setCustomExam(e.target.value as 'IELTS' | 'PTE')}
-                  className="h-9 rounded-lg border border-input bg-offwhite px-3 text-sm"
+                  className="h-9 rounded-lg px-3 text-sm"
                 >
                   <option value="IELTS">IELTS Writing</option>
                   <option value="PTE">PTE Writing</option>
-                </select>
+                </TransparentSelect>
                 <textarea
                   rows={3}
                   required

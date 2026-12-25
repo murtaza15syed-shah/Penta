@@ -1,16 +1,6 @@
 import { cache } from 'react';
 import { getSupabase, isSupabaseConfigured } from './supabase';
 import { getSupabaseAdmin, isAdminDbConfigured } from './supabase-admin';
-import {
-  FALLBACK_BLOG_POSTS,
-  FALLBACK_COURSES,
-  FALLBACK_DESTINATIONS,
-  FALLBACK_HOMEPAGE_SECTIONS,
-  FALLBACK_MOCK_TESTS,
-  FALLBACK_PAGES,
-  FALLBACK_SERVICES,
-  FALLBACK_TICKER,
-} from './fallback-data';
 import type {
   SiteSettings,
   HomepageSection,
@@ -30,13 +20,25 @@ import type {
 import { DEFAULT_SETTINGS } from './defaults';
 export { DEFAULT_SETTINGS };
 
+/**
+ * Lazy-load fallback data (168 KB including IELTS mock test banks) ONLY when
+ * Supabase is unconfigured or unreachable — keeps normal server routes fast & light.
+ */
+let fallbackPromise: Promise<typeof import('./fallback-data')> | null = null;
+function loadFallback() {
+  if (!fallbackPromise) {
+    fallbackPromise = import('./fallback-data');
+  }
+  return fallbackPromise;
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
  * Lightweight server-side TTL cache + in-flight request coalescing.
  * Deduplicates simultaneous Supabase reads (layout + metadata + page) and
  * serves repeat navigations instantly. Cleared immediately whenever an admin
  * saves, publishes, deletes, or restores content via invalidateContentCache().
  * ─────────────────────────────────────────────────────────────────────────── */
-const DEFAULT_TTL_MS = 60_000; // 60 seconds
+const DEFAULT_TTL_MS = 300_000; // 5 minutes (invalidated immediately on admin edits)
 
 interface CacheEntry {
   value: unknown;
@@ -161,7 +163,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
 export async function getHomepageSections(options?: {
   previewDraft?: boolean;
 }): Promise<HomepageSection[]> {
-  if (!isSupabaseConfigured()) return FALLBACK_HOMEPAGE_SECTIONS;
+  if (!isSupabaseConfigured()) return (await loadFallback()).FALLBACK_HOMEPAGE_SECTIONS;
 
   if (options?.previewDraft && isAdminDbConfigured()) {
     try {
@@ -181,7 +183,7 @@ export async function getHomepageSections(options?: {
           .sort((a, b) => a.sort_order - b.sort_order);
       }
     } catch {
-      return FALLBACK_HOMEPAGE_SECTIONS;
+      return (await loadFallback()).FALLBACK_HOMEPAGE_SECTIONS;
     }
   }
 
@@ -191,16 +193,16 @@ export async function getHomepageSections(options?: {
         .from('homepage_sections')
         .select('*')
         .order('sort_order');
-      if (!data || data.length === 0) return FALLBACK_HOMEPAGE_SECTIONS;
+      if (!data || data.length === 0) return (await loadFallback()).FALLBACK_HOMEPAGE_SECTIONS;
       return data as HomepageSection[];
     } catch {
-      return FALLBACK_HOMEPAGE_SECTIONS;
+      return (await loadFallback()).FALLBACK_HOMEPAGE_SECTIONS;
     }
   });
 }
 
 export const getTicker = cache(async (): Promise<TickerConfig | null> => {
-  if (!isSupabaseConfigured()) return FALLBACK_TICKER;
+  if (!isSupabaseConfigured()) return (await loadFallback()).FALLBACK_TICKER;
   return cachedQuery('website_ticker', async () => {
     try {
       const { data } = await getSupabase()
@@ -208,15 +210,15 @@ export const getTicker = cache(async (): Promise<TickerConfig | null> => {
         .select('*')
         .eq('id', 1)
         .maybeSingle();
-      return (data ?? FALLBACK_TICKER) as TickerConfig;
+      return (data ?? (await loadFallback()).FALLBACK_TICKER) as TickerConfig;
     } catch {
-      return FALLBACK_TICKER;
+      return (await loadFallback()).FALLBACK_TICKER;
     }
   });
 });
 
 export const getDestinations = cache(async (): Promise<Destination[]> => {
-  if (!isSupabaseConfigured()) return FALLBACK_DESTINATIONS;
+  if (!isSupabaseConfigured()) return (await loadFallback()).FALLBACK_DESTINATIONS;
   return cachedQuery('destinations:all', async () => {
     try {
       const { data } = await getSupabase()
@@ -224,17 +226,17 @@ export const getDestinations = cache(async (): Promise<Destination[]> => {
         .select('*')
         .eq('is_published', true)
         .order('sort_order');
-      if (!data || data.length === 0) return FALLBACK_DESTINATIONS;
+      if (!data || data.length === 0) return (await loadFallback()).FALLBACK_DESTINATIONS;
       return data as Destination[];
     } catch {
-      return FALLBACK_DESTINATIONS;
+      return (await loadFallback()).FALLBACK_DESTINATIONS;
     }
   });
 });
 
 export async function getDestinationBySlug(slug: string): Promise<Destination | null> {
   if (!isSupabaseConfigured()) {
-    return FALLBACK_DESTINATIONS.find((d) => d.slug === slug) ?? null;
+    return (await loadFallback()).FALLBACK_DESTINATIONS.find((d) => d.slug === slug) ?? null;
   }
   return cachedQuery(`destinations:slug:${slug}`, async () => {
     try {
@@ -247,7 +249,7 @@ export async function getDestinationBySlug(slug: string): Promise<Destination | 
       if (data) return data as Destination;
       return null;
     } catch {
-      return FALLBACK_DESTINATIONS.find((d) => d.slug === slug) ?? null;
+      return (await loadFallback()).FALLBACK_DESTINATIONS.find((d) => d.slug === slug) ?? null;
     }
   });
 }
@@ -255,9 +257,10 @@ export async function getDestinationBySlug(slug: string): Promise<Destination | 
 export async function getUniversities(options?: {
   featuredOnly?: boolean;
   destinationId?: string;
+  limit?: number;
 }): Promise<University[]> {
   if (!isSupabaseConfigured()) return [];
-  const cacheKey = `universities:${options?.featuredOnly ? 'feat' : 'all'}:${options?.destinationId ?? 'any'}`;
+  const cacheKey = `universities:${options?.featuredOnly ? 'feat' : 'all'}:${options?.destinationId ?? 'any'}:${options?.limit ?? 'all'}`;
   return cachedQuery(cacheKey, async () => {
     try {
       let query = getSupabase()
@@ -267,6 +270,7 @@ export async function getUniversities(options?: {
         .order('name');
       if (options?.featuredOnly) query = query.eq('is_featured', true);
       if (options?.destinationId) query = query.eq('destination_id', options.destinationId);
+      if (options?.limit && options.limit > 0) query = query.limit(options.limit);
       const { data } = await query;
       return (data ?? []) as University[];
     } catch {
@@ -293,7 +297,7 @@ export async function getUniversityBySlug(slug: string): Promise<University | nu
 }
 
 export const getCourses = cache(async (): Promise<Course[]> => {
-  if (!isSupabaseConfigured()) return FALLBACK_COURSES;
+  if (!isSupabaseConfigured()) return (await loadFallback()).FALLBACK_COURSES;
   return cachedQuery('courses:all', async () => {
     try {
       const { data } = await getSupabase()
@@ -301,17 +305,17 @@ export const getCourses = cache(async (): Promise<Course[]> => {
         .select('*')
         .eq('is_published', true)
         .order('sort_order');
-      if (!data || data.length === 0) return FALLBACK_COURSES;
+      if (!data || data.length === 0) return (await loadFallback()).FALLBACK_COURSES;
       return data as Course[];
     } catch {
-      return FALLBACK_COURSES;
+      return (await loadFallback()).FALLBACK_COURSES;
     }
   });
 });
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   if (!isSupabaseConfigured()) {
-    return FALLBACK_COURSES.find((c) => c.slug === slug) ?? null;
+    return (await loadFallback()).FALLBACK_COURSES.find((c) => c.slug === slug) ?? null;
   }
   return cachedQuery(`courses:slug:${slug}`, async () => {
     try {
@@ -323,7 +327,7 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
         .maybeSingle();
       return (data ?? null) as Course | null;
     } catch {
-      return FALLBACK_COURSES.find((c) => c.slug === slug) ?? null;
+      return (await loadFallback()).FALLBACK_COURSES.find((c) => c.slug === slug) ?? null;
     }
   });
 }
@@ -367,7 +371,7 @@ export async function getScholarshipBySlug(slug: string): Promise<Scholarship | 
 }
 
 export const getServices = cache(async (): Promise<Service[]> => {
-  if (!isSupabaseConfigured()) return FALLBACK_SERVICES;
+  if (!isSupabaseConfigured()) return (await loadFallback()).FALLBACK_SERVICES;
   return cachedQuery('services:all', async () => {
     try {
       const { data } = await getSupabase()
@@ -375,17 +379,17 @@ export const getServices = cache(async (): Promise<Service[]> => {
         .select('*')
         .eq('is_published', true)
         .order('sort_order');
-      if (!data || data.length === 0) return FALLBACK_SERVICES;
+      if (!data || data.length === 0) return (await loadFallback()).FALLBACK_SERVICES;
       return data as Service[];
     } catch {
-      return FALLBACK_SERVICES;
+      return (await loadFallback()).FALLBACK_SERVICES;
     }
   });
 });
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
   if (!isSupabaseConfigured()) {
-    return FALLBACK_SERVICES.find((s) => s.slug === slug) ?? null;
+    return (await loadFallback()).FALLBACK_SERVICES.find((s) => s.slug === slug) ?? null;
   }
   return cachedQuery(`services:slug:${slug}`, async () => {
     try {
@@ -397,7 +401,7 @@ export async function getServiceBySlug(slug: string): Promise<Service | null> {
         .maybeSingle();
       return (data ?? null) as Service | null;
     } catch {
-      return FALLBACK_SERVICES.find((s) => s.slug === slug) ?? null;
+      return (await loadFallback()).FALLBACK_SERVICES.find((s) => s.slug === slug) ?? null;
     }
   });
 }
@@ -422,7 +426,7 @@ export async function getPageBySlug(
   slug: string,
   options?: { previewDraft?: boolean }
 ): Promise<PageContent | null> {
-  if (!isSupabaseConfigured()) return FALLBACK_PAGES[slug] ?? null;
+  if (!isSupabaseConfigured()) return (await loadFallback()).FALLBACK_PAGES[slug] ?? null;
 
   if (options?.previewDraft && isAdminDbConfigured()) {
     try {
@@ -439,7 +443,7 @@ export async function getPageBySlug(
         };
       }
     } catch {
-      return FALLBACK_PAGES[slug] ?? null;
+      return (await loadFallback()).FALLBACK_PAGES[slug] ?? null;
     }
   }
 
@@ -452,22 +456,25 @@ export async function getPageBySlug(
         .eq('is_published', true)
         .maybeSingle();
       if (data) return data as PageContent;
-      return FALLBACK_PAGES[slug] ?? null;
+      return (await loadFallback()).FALLBACK_PAGES[slug] ?? null;
     } catch {
-      return FALLBACK_PAGES[slug] ?? null;
+      return (await loadFallback()).FALLBACK_PAGES[slug] ?? null;
     }
   });
 }
 
 export async function getMockTests(examType?: 'IELTS' | 'PTE'): Promise<MockTest[]> {
-  const fallback = FALLBACK_MOCK_TESTS.filter(
-    (t) => !examType || t.exam_type === examType
-  ).map((t) => ({
-    ...t,
-    question_count: t.questions.length,
-  }));
+  const getFallbackTests = async () => {
+    const { FALLBACK_MOCK_TESTS } = await loadFallback();
+    return FALLBACK_MOCK_TESTS.filter(
+      (t) => !examType || t.exam_type === examType
+    ).map((t) => ({
+      ...t,
+      question_count: t.questions.length,
+    }));
+  };
 
-  if (!isSupabaseConfigured()) return fallback;
+  if (!isSupabaseConfigured()) return getFallbackTests();
   return cachedQuery(`mock_tests:${examType ?? 'all'}`, async () => {
     try {
       let query = getSupabase()
@@ -478,10 +485,10 @@ export async function getMockTests(examType?: 'IELTS' | 'PTE'): Promise<MockTest
         .order('sort_order');
       if (examType) query = query.eq('exam_type', examType);
       const { data } = await query;
-      if (!data || data.length === 0) return fallback;
+      if (!data || data.length === 0) return getFallbackTests();
       return data as MockTest[];
     } catch {
-      return fallback;
+      return getFallbackTests();
     }
   });
 }
@@ -493,9 +500,12 @@ export async function getMockTests(examType?: 'IELTS' | 'PTE'): Promise<MockTest
 export async function getMockTestForAttempt(
   slug: string
 ): Promise<{ test: MockTest; questions: MockTestQuestion[] } | null> {
-  const fallbackMatch =
-    FALLBACK_MOCK_TESTS.find((t) => t.slug === slug) ??
-    getRememberedGeneratedMockTest(slug);
+  const findFallback = async () => {
+    const remembered = getRememberedGeneratedMockTest(slug);
+    if (remembered) return remembered;
+    const { FALLBACK_MOCK_TESTS } = await loadFallback();
+    return FALLBACK_MOCK_TESTS.find((t) => t.slug === slug) ?? null;
+  };
 
   if (isAdminDbConfigured()) {
     return cachedQuery(`mock_test_attempt:${slug}`, async () => {
@@ -521,17 +531,19 @@ export async function getMockTestForAttempt(
       } catch {
         // fall through
       }
+      const fallbackMatch = await findFallback();
       if (!fallbackMatch) return null;
       return buildFallbackAttempt(fallbackMatch);
     });
   }
 
+  const fallbackMatch = await findFallback();
   if (!fallbackMatch) return null;
   return buildFallbackAttempt(fallbackMatch);
 }
 
 function buildFallbackAttempt(
-  fallbackMatch: (typeof FALLBACK_MOCK_TESTS)[number]
+  fallbackMatch: MockTest & { questions: MockTestQuestion[] }
 ): { test: MockTest; questions: MockTestQuestion[] } {
   return {
     test: {
@@ -596,9 +608,9 @@ export async function getMockTestWithAnswerKey(
     }
   }
 
+  const remembered = getRememberedGeneratedMockTest(slug);
   const fallbackMatch =
-    FALLBACK_MOCK_TESTS.find((t) => t.slug === slug) ??
-    getRememberedGeneratedMockTest(slug);
+    remembered ?? (await loadFallback()).FALLBACK_MOCK_TESTS.find((t) => t.slug === slug);
   if (!fallbackMatch) return null;
   return {
     test: fallbackMatch,
@@ -608,7 +620,7 @@ export async function getMockTestWithAnswerKey(
 }
 
 export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
-  if (!isSupabaseConfigured()) return FALLBACK_BLOG_POSTS;
+  if (!isSupabaseConfigured()) return (await loadFallback()).FALLBACK_BLOG_POSTS;
   return cachedQuery('blog_posts:all', async () => {
     try {
       const { data } = await getSupabase()
@@ -616,17 +628,17 @@ export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
         .select('*')
         .eq('is_published', true)
         .order('published_at', { ascending: false });
-      if (!data || data.length === 0) return FALLBACK_BLOG_POSTS;
+      if (!data || data.length === 0) return (await loadFallback()).FALLBACK_BLOG_POSTS;
       return data as BlogPost[];
     } catch {
-      return FALLBACK_BLOG_POSTS;
+      return (await loadFallback()).FALLBACK_BLOG_POSTS;
     }
   });
 });
 
 export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
   if (!isSupabaseConfigured()) {
-    return FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
+    return (await loadFallback()).FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
   }
   return cachedQuery(`blog_posts:slug:${slug}`, async () => {
     try {
@@ -637,9 +649,9 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
         .eq('is_published', true)
         .maybeSingle();
       if (data) return data as BlogPost;
-      return FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
+      return (await loadFallback()).FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
     } catch {
-      return FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
+      return (await loadFallback()).FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
     }
   });
 }

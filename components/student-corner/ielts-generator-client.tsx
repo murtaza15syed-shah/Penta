@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 export const SEEN_TOPICS_KEY = 'penta_ielts_seen_topics_v1';
 export const GENERATED_HISTORY_KEY = 'penta_ielts_generated_tests_v1';
@@ -216,19 +217,20 @@ export function IeltsGeneratorClient() {
           >
             Optional Academic Focus
           </label>
-          <select
+          <TransparentSelect
             id="ielts-topic-theme"
+            surface="dark"
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
             disabled={generating}
-            className="h-11 w-full rounded-xl border border-white/20 bg-navy-900/80 px-3.5 text-sm text-white focus:border-gold-400 focus:outline-none"
+            className="h-11 w-full rounded-xl px-3.5 text-sm"
           >
             {THEMES.map((t) => (
-              <option key={t.value} value={t.value} className="bg-navy-900 text-white">
+              <option key={t.value} value={t.value}>
                 {t.label}
               </option>
             ))}
-          </select>
+          </TransparentSelect>
         </div>
 
         <RectangleButtons

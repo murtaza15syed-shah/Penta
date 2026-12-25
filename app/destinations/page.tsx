@@ -6,6 +6,7 @@ import { buildWhatsAppLink, WHATSAPP_MESSAGES } from '@/lib/whatsapp';
 import { PublicLayout } from '@/components/public/public-layout';
 import { PageHero } from '@/components/public/page-hero';
 import { InteractiveDestinationCard } from '@/components/public/interactive-icon-badge';
+import { HorizontalScrollStrip } from '@/components/public/horizontal-scroll-strip';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
 
 export const revalidate = 0;
@@ -46,12 +47,12 @@ export default async function DestinationsPage() {
               </p>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <HorizontalScrollStrip ariaLabel="Study Destinations" tone="light">
               {destinations.map((dest) => (
                 <InteractiveDestinationCard
                   key={dest.id}
                   href={`/destinations/${dest.slug}`}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm hover:border-gold-300"
+                  className="flex w-[285px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm hover:border-gold-300 sm:w-[320px] lg:w-[340px]"
                 >
                   <div className="relative h-48 w-full overflow-hidden bg-navy-800">
                     {dest.image_url ? (
@@ -59,6 +60,9 @@ export default async function DestinationsPage() {
                       <img
                         src={dest.image_url}
                         alt={`Study in ${dest.name}`}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                     ) : (
@@ -82,7 +86,7 @@ export default async function DestinationsPage() {
                   </div>
                 </InteractiveDestinationCard>
               ))}
-            </div>
+            </HorizontalScrollStrip>
           )}
 
           <div className="mt-14 rounded-2xl bg-navy-700 p-8 text-white sm:p-10">

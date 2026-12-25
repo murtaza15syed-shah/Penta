@@ -27,6 +27,7 @@ import {
 import type { MockTest, MockTestQuestion, MockTestQuestionGroup } from '@/lib/types';
 import type { GradedQuestionReview, SectionPerformance } from '@/lib/mock-scoring';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 import {
   appendSeenTopics,
   readSeenTopics,
@@ -848,16 +849,16 @@ export function MockTestRunner({
                   British English Audio ({isListening ? `Part ${sectionIdx + 1}` : 'Recording'})
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <select
+                  <TransparentSelect
                     aria-label="Playback speed"
                     value={audioRate}
                     onChange={(e) => setAudioRate(Number(e.target.value))}
-                    className="h-8 rounded-full border border-navy-200 bg-white px-2.5 text-xs font-semibold text-navy-700"
+                    className="h-8 rounded-full px-3 text-xs font-semibold text-navy-700"
                   >
                     <option value={0.85}>0.85x</option>
                     <option value={0.95}>1.0x (Standard)</option>
                     <option value={1.1}>1.1x</option>
-                  </select>
+                  </TransparentSelect>
                   {speakingAudio ? (
                     <button
                       type="button"

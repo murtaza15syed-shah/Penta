@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Shield, UserPlus, CheckCircle2, AlertCircle, KeyRound } from 'lucide-react';
 import type { AdminUser } from '@/lib/types';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 export default function AdminTeamPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -171,17 +172,17 @@ export default function AdminTeamPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Role</label>
-              <select
+              <TransparentSelect
                 value={role}
                 onChange={(e) =>
                   setRole(e.target.value as 'super_admin' | 'admin' | 'editor')
                 }
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="editor">Editor (Edit &amp; publish content)</option>
                 <option value="admin">Admin (Content + settings + delete/restore)</option>
                 <option value="super_admin">Super Admin (Full access + manage team)</option>
-              </select>
+              </TransparentSelect>
             </div>
           </div>
           <div className="flex justify-end">
@@ -222,15 +223,15 @@ export default function AdminTeamPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {isSuperAdmin ? (
                     <>
-                      <select
+                      <TransparentSelect
                         value={u.role}
                         onChange={(e) => updateUser(u.id, { role: e.target.value })}
-                        className="h-8 rounded-full border border-navy-200 bg-offwhite px-3 text-xs font-semibold text-navy-700"
+                        className="h-8 rounded-full px-3 text-xs font-semibold text-navy-700"
                       >
                         <option value="editor">Editor</option>
                         <option value="admin">Admin</option>
                         <option value="super_admin">Super Admin</option>
-                      </select>
+                      </TransparentSelect>
                       <button
                         type="button"
                         onClick={() => promptPasswordReset(u)}

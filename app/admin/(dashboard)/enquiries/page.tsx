@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Inbox, Mail, Phone, Globe2, Trash2, Clock } from 'lucide-react';
 import type { ContactEnquiry } from '@/lib/types';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 export default function AdminEnquiriesPage() {
   const [items, setItems] = useState<ContactEnquiry[]>([]);
@@ -50,16 +51,16 @@ export default function AdminEnquiriesPage() {
             Messages submitted by students and parents through the Contact Us page.
           </p>
         </div>
-        <select
+        <TransparentSelect
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="h-10 rounded-lg border border-input bg-white px-3 text-sm"
+          className="h-10 rounded-lg px-3 text-sm"
         >
           <option value="">All Enquiries ({items.length})</option>
           <option value="new">New</option>
           <option value="contacted">Contacted</option>
           <option value="resolved">Resolved</option>
-        </select>
+        </TransparentSelect>
       </div>
 
       {loading ? (
@@ -107,17 +108,17 @@ export default function AdminEnquiriesPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <select
+                  <TransparentSelect
                     value={item.status}
                     onChange={(e) =>
                       updateStatus(item.id, e.target.value as 'new' | 'contacted' | 'resolved')
                     }
-                    className="h-8 rounded-full border border-navy-200 bg-offwhite px-3 text-xs font-semibold text-navy-700"
+                    className="h-8 rounded-full px-3 text-xs font-semibold text-navy-700"
                   >
                     <option value="new">New</option>
                     <option value="contacted">Contacted</option>
                     <option value="resolved">Resolved</option>
-                  </select>
+                  </TransparentSelect>
                   <button
                     type="button"
                     onClick={() => handleDelete(item)}

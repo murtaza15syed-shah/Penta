@@ -703,47 +703,470 @@ export const FALLBACK_COURSES: Course[] = [
   {
     id: 'course-ba',
     slug: 'business-administration',
-    name: 'Business Administration',
+    name: 'Business Administration & Management',
     field: 'Business',
     study_level: 'Undergraduate & Postgraduate',
-    duration: '3–4 yrs (UG) / 1–2 yrs (MBA/MSc)',
+    duration: '3–4 yrs (BBA) / 1–2 yrs (MBA/MSc)',
     destinations: ['United Kingdom', 'United States', 'Canada', 'Australia', 'Europe'],
     description:
-      'Learn how organisations run — strategy, finance, marketing and leadership.',
+      'Corporate strategy, operations, organisational leadership and global management.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Business Administration & Management builds core expertise in strategic decision-making, corporate governance, operations and leadership across international business schools.',
+      entry_requirements:
+        'HSSC / A-Levels for BBA or a recognised bachelor’s degree (plus optional work experience for MBA), along with IELTS or PTE Academic.',
+      career_paths: [
+        'Management Consultant',
+        'Operations Manager',
+        'Corporate Strategist',
+        'Business Development Lead',
+      ],
+    },
     icon: 'briefcase',
-    sort_order: 2,
+    sort_order: 20,
     is_published: true,
-    is_sample: true,
+    is_sample: false,
   },
   {
-    id: 'course-eng',
-    slug: 'engineering',
-    name: 'Engineering',
+    id: 'course-accfin',
+    slug: 'accounting-finance',
+    name: 'Accounting & Finance',
+    field: 'Business',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'United States', 'Europe'],
+    description:
+      'Corporate finance, investment analysis, auditing, financial reporting and FinTech.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Accounting & Finance programmes often offer professional exemptions (ACCA, ICAEW, CFA alignment) alongside quantitative training in capital markets, risk and financial strategy.',
+      entry_requirements:
+        'Strong Mathematics/Commerce background for undergraduate entry, or a relevant bachelor’s degree for MSc Finance/Accounting, plus IELTS or PTE.',
+      career_paths: [
+        'Financial Analyst',
+        'Investment Banker',
+        'Chartered Accountant',
+        'Risk & Audit Specialist',
+      ],
+    },
+    icon: 'briefcase',
+    sort_order: 21,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-mkt',
+    slug: 'marketing-digital-strategy',
+    name: 'Marketing & Digital Strategy',
+    field: 'Business',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'United States', 'Europe'],
+    description:
+      'Brand positioning, consumer analytics, digital growth and global campaign strategy.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Marketing & Digital Strategy combines creative brand storytelling with data-driven marketing analytics, consumer behaviour, e-commerce and multi-channel growth.',
+      entry_requirements:
+        'HSSC / A-Levels for UG entry, or any recognised bachelor’s degree for MSc Marketing, plus English proficiency.',
+      career_paths: [
+        'Digital Marketing Manager',
+        'Brand Strategist',
+        'Growth & Analytics Lead',
+        'Market Research Consultant',
+      ],
+    },
+    icon: 'briefcase',
+    sort_order: 22,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-intbiz',
+    slug: 'international-business',
+    name: 'International Business & Trade',
+    field: 'Business',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'Germany', 'Canada', 'Australia', 'Europe'],
+    description:
+      'Cross-border commerce, multinational strategy, global markets and trade economics.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/373912/pexels-photo-373912.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'International Business prepares graduates to manage multinational operations, navigate global trade regulations and scale businesses across Europe, Asia, North America and MENA.',
+      entry_requirements:
+        'HSSC / A-Levels for UG entry, or a recognised undergraduate degree for MSc International Business, plus IELTS or PTE.',
+      career_paths: [
+        'International Trade Manager',
+        'Global Expansion Strategist',
+        'Export Operations Director',
+        'Multinational Account Lead',
+      ],
+    },
+    icon: 'briefcase',
+    sort_order: 23,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-scm',
+    slug: 'supply-chain-logistics',
+    name: 'Supply Chain & Logistics Management',
+    field: 'Business',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['Germany', 'United Kingdom', 'Canada', 'Australia', 'United States'],
+    description:
+      'Global procurement, operations analytics, freight networks and sustainable logistics.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/906494/pexels-photo-906494.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Supply Chain & Logistics Management equips students with ERP analytics, inventory optimisation, procurement strategy and resilient global distribution design.',
+      entry_requirements:
+        'HSSC / A-Levels for UG or a Business/Engineering/Quantitative degree for postgraduate study, plus IELTS or PTE.',
+      career_paths: [
+        'Supply Chain Manager',
+        'Procurement Strategist',
+        'Operations Analyst',
+        'Global Logistics Director',
+      ],
+    },
+    icon: 'briefcase',
+    sort_order: 24,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-entr',
+    slug: 'entrepreneurship-innovation',
+    name: 'Entrepreneurship & Innovation',
+    field: 'Business',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United States', 'United Kingdom', 'Canada', 'Europe', 'Australia'],
+    description:
+      'Venture creation, startup finance, product innovation and scaling new enterprises.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Entrepreneurship & Innovation blends venture labs, pitch coaching, venture capital fundamentals and innovation management for founders and corporate intrapreneurs.',
+      entry_requirements:
+        'HSSC / A-Levels for UG or a recognised bachelor’s degree for postgraduate entry, plus IELTS or PTE Academic.',
+      career_paths: [
+        'Startup Founder',
+        'Venture Capital Analyst',
+        'Innovation Manager',
+        'Product Strategy Lead',
+      ],
+    },
+    icon: 'briefcase',
+    sort_order: 25,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-mech',
+    slug: 'mechanical-engineering',
+    name: 'Mechanical Engineering',
     field: 'Engineering',
     study_level: 'Undergraduate & Postgraduate',
     duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
     destinations: ['Germany', 'United Kingdom', 'United States', 'Canada', 'Australia'],
     description:
-      'Mechanical, electrical, civil and more — build the systems the world runs on.',
+      'Thermodynamics, automotive design, energy systems and precision manufacturing.',
     icon: 'cog',
     sort_order: 3,
     is_published: true,
     is_sample: true,
   },
   {
-    id: 'course-med',
-    slug: 'medicine-health-sciences',
-    name: 'Medicine & Health Sciences',
-    field: 'Health',
+    id: 'course-elec',
+    slug: 'electrical-engineering',
+    name: 'Electrical & Electronics Engineering',
+    field: 'Engineering',
     study_level: 'Undergraduate & Postgraduate',
-    duration: '3–6 yrs depending on programme',
-    destinations: ['United Kingdom', 'Australia', 'Europe', 'Other Destinations'],
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['Germany', 'United Kingdom', 'United States', 'Canada', 'Australia'],
     description:
-      'Programmes across medicine, nursing, public health and allied health fields.',
-    icon: 'heart-pulse',
+      'Power grids, semiconductors, embedded systems, telecommunications and renewable energy.',
+    icon: 'cog',
     sort_order: 4,
     is_published: true,
     is_sample: true,
+  },
+  {
+    id: 'course-civil',
+    slug: 'civil-engineering',
+    name: 'Civil & Structural Engineering',
+    field: 'Engineering',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'Germany', 'New Zealand'],
+    description:
+      'Bridges, resilient cities, structural design, water systems and sustainable infrastructure.',
+    icon: 'cog',
+    sort_order: 5,
+    is_published: true,
+    is_sample: true,
+  },
+  {
+    id: 'course-sweng',
+    slug: 'software-engineering',
+    name: 'Software Engineering',
+    field: 'Engineering',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United States', 'United Kingdom', 'Canada', 'Germany', 'Australia'],
+    description:
+      'Large-scale software architecture, distributed cloud systems, testing and product engineering.',
+    icon: 'cog',
+    sort_order: 6,
+    is_published: true,
+    is_sample: true,
+  },
+  {
+    id: 'course-aero',
+    slug: 'aerospace-engineering',
+    name: 'Aerospace Engineering',
+    field: 'Engineering',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'United States', 'Germany', 'Europe', 'Australia'],
+    description:
+      'Aerodynamics, propulsion, aircraft structures, avionics and space systems design.',
+    icon: 'cog',
+    sort_order: 7,
+    is_published: true,
+    is_sample: true,
+  },
+  {
+    id: 'course-chem',
+    slug: 'chemical-engineering',
+    name: 'Chemical & Process Engineering',
+    field: 'Engineering',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'Germany', 'Canada', 'United States', 'Australia'],
+    description:
+      'Clean energy, pharmaceuticals, sustainable materials and industrial process design.',
+    icon: 'cog',
+    sort_order: 8,
+    is_published: true,
+    is_sample: true,
+  },
+  {
+    id: 'course-mechatronics',
+    slug: 'mechatronics-robotics',
+    name: 'Mechatronics & Robotics',
+    field: 'Engineering',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['Germany', 'United Kingdom', 'United States', 'Canada', 'Australia'],
+    description:
+      'Autonomous robots, intelligent sensors, industrial automation and control engineering.',
+    icon: 'cog',
+    sort_order: 9,
+    is_published: true,
+    is_sample: true,
+  },
+  {
+    id: 'course-biomed',
+    slug: 'biomedical-engineering',
+    name: 'Biomedical Engineering',
+    field: 'Engineering',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'United States', 'Germany', 'Australia', 'Canada'],
+    description:
+      'Medical devices, clinical imaging, prosthetics, biomaterials and healthcare innovation.',
+    icon: 'cog',
+    sort_order: 10,
+    is_published: true,
+    is_sample: true,
+  },
+  {
+    id: 'course-mbbs',
+    slug: 'medicine-mbbs-md',
+    name: 'Medicine (MBBS / MD)',
+    field: 'Health',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '5–6 yrs (UG) / 4 yrs (Graduate Entry)',
+    destinations: ['United Kingdom', 'Australia', 'Europe', 'Other Destinations'],
+    description:
+      'Clinical medical training, diagnostics, hospital rotations and global licensing pathways.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/40568/medical-appointment-doctor-healthcare-40568.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'International MBBS and MD programmes deliver structured preclinical sciences and supervised teaching-hospital rotations aligned with global medical councils.',
+      entry_requirements:
+        'Top grades in Biology and Chemistry (FSc Pre-Medical / A-Levels), plus entrance exams where required (UCAT, GAMSAT or university tests) and high IELTS.',
+      career_paths: [
+        'Medical Doctor',
+        'Hospital Resident / Specialist',
+        'Clinical Researcher',
+        'Academic Physician',
+      ],
+    },
+    icon: 'heart-pulse',
+    sort_order: 40,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-nursing',
+    slug: 'nursing-midwifery',
+    name: 'Nursing & Midwifery',
+    field: 'Health',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (BSN) / 2 yrs (Graduate Entry)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'New Zealand', 'United States'],
+    description:
+      'Clinical nursing care, hospital placements, acute medicine and global registration paths.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/5452201/pexels-photo-5452201.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Accredited Nursing & Midwifery degrees combine simulation labs with supervised clinical hospital placements preparing graduates for international nursing boards.',
+      entry_requirements:
+        'Biology/Science credentials for UG entry, or a relevant degree for pre-registration MSc Nursing, plus required IELTS/OET scores.',
+      career_paths: [
+        'Registered Nurse (RN)',
+        'Critical Care & ICU Nurse',
+        'Midwifery Practitioner',
+        'Clinical Nurse Educator',
+      ],
+    },
+    icon: 'heart-pulse',
+    sort_order: 41,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-mph',
+    slug: 'public-health',
+    name: 'Public Health (MPH)',
+    field: 'Health',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3 yrs (UG) / 1–2 yrs (MPH)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'United States', 'Europe'],
+    description:
+      'Epidemiology, global health policy, biostatistics and healthcare systems leadership.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/3938022/pexels-photo-3938022.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Public Health programmes train healthcare professionals and graduates in epidemiology, preventive medicine, global health programmes and hospital administration.',
+      entry_requirements:
+        'Science/Health background for UG, or MBBS/BDS/BS Allied Health/Social Sciences for MPH, plus IELTS or PTE Academic.',
+      career_paths: [
+        'Epidemiologist',
+        'Global Health Advisor (WHO / NGOs)',
+        'Health Policy Director',
+        'Hospital Operations Manager',
+      ],
+    },
+    icon: 'heart-pulse',
+    sort_order: 42,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-pharmacy',
+    slug: 'pharmacy-pharmaceutical-sciences',
+    name: 'Pharmacy & Pharmaceutical Sciences',
+    field: 'Health',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '4 yrs (MPharm/BPharm) / 1–2 yrs (MSc)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'United States', 'Germany'],
+    description:
+      'Pharmacology, drug discovery, clinical pharmacy practice and regulatory sciences.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Pharmacy & Pharmaceutical Sciences covers medicinal chemistry, biopharmaceutics, clinical patient safety and pharmaceutical R&D across leading life-science hubs.',
+      entry_requirements:
+        'Chemistry and Biology at HSSC / A-Level for UG, or Pharm-D / BSc Chemistry/Biology for postgraduate entry, plus IELTS or PTE.',
+      career_paths: [
+        'Clinical Pharmacist',
+        'Pharmaceutical R&D Scientist',
+        'Regulatory Affairs Specialist',
+        'Clinical Trials Manager',
+      ],
+    },
+    icon: 'heart-pulse',
+    sort_order: 43,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-physio',
+    slug: 'physiotherapy-rehabilitation',
+    name: 'Physiotherapy & Rehabilitation',
+    field: 'Health',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (BSc) / 2 yrs (MSc Pre-Reg)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'New Zealand', 'Europe'],
+    description:
+      'Musculoskeletal therapy, sports rehabilitation, neurology and clinical movement science.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/4506109/pexels-photo-4506109.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Physiotherapy degrees integrate anatomy, biomechanics and hands-on hospital and sports-clinic placements leading to professional physiotherapy registration.',
+      entry_requirements:
+        'Biology/Pre-Medical background for UG, or DPT / Sports Science / Life Sciences bachelor’s degree for MSc entry, plus IELTS.',
+      career_paths: [
+        'Clinical Physiotherapist',
+        'Sports Rehabilitation Specialist',
+        'Neurological Rehab Therapist',
+        'Orthopaedic Care Practitioner',
+      ],
+    },
+    icon: 'heart-pulse',
+    sort_order: 44,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-dentistry',
+    slug: 'dentistry-oral-health',
+    name: 'Dentistry & Oral Health',
+    field: 'Health',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '5 yrs (BDS/DDS) / 1–3 yrs (MSc)',
+    destinations: ['United Kingdom', 'Australia', 'Europe', 'Canada', 'Other Destinations'],
+    description:
+      'Dental surgery, orthodontics, restorative dentistry and clinical oral diagnostics.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/3845810/pexels-photo-3845810.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Dentistry & Oral Health combines dental simulation labs, digital imaging and supervised patient care — plus MSc specialisations for qualified BDS graduates.',
+      entry_requirements:
+        'High grades in Biology and Chemistry for BDS (plus UCAT where applicable), or BDS degree for postgraduate MSc Dentistry, plus IELTS.',
+      career_paths: [
+        'Dental Surgeon',
+        'Orthodontics & Restorative Specialist',
+        'Oral Health Researcher',
+        'Clinical Dental Educator',
+      ],
+    },
+    icon: 'heart-pulse',
+    sort_order: 45,
+    is_published: true,
+    is_sample: false,
   },
   {
     id: 'course-ai',
@@ -776,19 +1199,178 @@ export const FALLBACK_COURSES: Course[] = [
     is_sample: true,
   },
   {
-    id: 'course-ss',
-    slug: 'social-sciences',
-    name: 'Social Sciences',
+    id: 'course-psych',
+    slug: 'psychology',
+    name: 'Psychology',
     field: 'Social Sciences',
     study_level: 'Undergraduate & Postgraduate',
     duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
-    destinations: ['United Kingdom', 'Europe', 'United States', 'Canada'],
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'United States', 'Europe'],
     description:
-      'Psychology, sociology, international relations and understanding people and society.',
+      'Clinical, cognitive, developmental and organisational psychology with research methods.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/4101143/pexels-photo-4101143.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Psychology explores human behaviour, neuroscience, mental health and workplace dynamics — with accredited BPS/APA-aligned pathways for clinical or organisational careers.',
+      entry_requirements:
+        'HSSC / A-Levels for BSc Psychology, or a relevant degree (or conversion MSc) for postgraduate entry, plus IELTS or PTE.',
+      career_paths: [
+        'Clinical Psychology Pathway',
+        'Organisational Psychologist',
+        'Behavioural Researcher',
+        'Counselling Specialist',
+      ],
+    },
     icon: 'users',
-    sort_order: 7,
+    sort_order: 30,
     is_published: true,
-    is_sample: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-ir',
+    slug: 'international-relations',
+    name: 'International Relations & Diplomacy',
+    field: 'Social Sciences',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'Europe', 'United States', 'Canada', 'Australia'],
+    description:
+      'Global governance, foreign policy, security studies and international diplomacy.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'International Relations examines geopolitics, international institutions, conflict resolution, human rights and diplomatic strategy across global policy hubs.',
+      entry_requirements:
+        'Strong humanities or social science grades for UG, or a relevant bachelor’s degree for MA/MSc International Relations, plus IELTS or PTE.',
+      career_paths: [
+        'Policy Analyst',
+        'Diplomatic & Foreign Service',
+        'International NGO Programme Officer',
+        'Geopolitical Risk Consultant',
+      ],
+    },
+    icon: 'users',
+    sort_order: 31,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-econ',
+    slug: 'economics-public-policy',
+    name: 'Economics & Public Policy',
+    field: 'Social Sciences',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'United States', 'Germany', 'Canada', 'Australia'],
+    description:
+      'Macroeconomics, econometrics, development policy and global market analysis.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/210607/pexels-photo-210607.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Economics & Public Policy develops rigorous quantitative modelling, policy evaluation and economic strategy skills valued by central banks, consultancies and global institutions.',
+      entry_requirements:
+        'Strong Mathematics background for BSc Economics, or Economics/Quantitative degree for MSc/MPP, plus IELTS or PTE.',
+      career_paths: [
+        'Economist',
+        'Public Policy Advisor',
+        'Economic Consultant',
+        'Development Finance Analyst',
+      ],
+    },
+    icon: 'users',
+    sort_order: 32,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-soc',
+    slug: 'sociology-social-work',
+    name: 'Sociology & Social Work',
+    field: 'Social Sciences',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'New Zealand', 'Europe'],
+    description:
+      'Social research, community welfare, youth support and accredited social work practice.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/1438072/pexels-photo-1438072.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Sociology & Social Work programmes combine qualitative research with supervised field placements supporting families, communities and public welfare systems.',
+      entry_requirements:
+        'HSSC / A-Levels for UG entry, or a relevant degree for MSW (Master of Social Work), plus required IELTS/PTE scores.',
+      career_paths: [
+        'Accredited Social Worker',
+        'Community Development Manager',
+        'Social Policy Researcher',
+        'NGO Programme Director',
+      ],
+    },
+    icon: 'users',
+    sort_order: 33,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-law',
+    slug: 'law-legal-studies',
+    name: 'Law & Legal Studies (LLB / LLM)',
+    field: 'Social Sciences',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (LLB) / 1 yr (LLM)',
+    destinations: ['United Kingdom', 'Australia', 'Canada', 'United States', 'Europe'],
+    description:
+      'Corporate law, international arbitration, human rights and global legal practice.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/5668473/pexels-photo-5668473.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'International LLB and LLM degrees develop legal reasoning, moot court advocacy and specialisation in commercial, technology, maritime or international human rights law.',
+      entry_requirements:
+        'Strong academic profile for LLB (LNAT at select UK universities) or a qualifying law degree for LLM, plus IELTS or PTE.',
+      career_paths: [
+        'Corporate Legal Counsel',
+        'International Arbitrator',
+        'Barrister / Solicitor Pathway',
+        'Compliance & Regulatory Advisor',
+      ],
+    },
+    icon: 'users',
+    sort_order: 34,
+    is_published: true,
+    is_sample: false,
+  },
+  {
+    id: 'course-media',
+    slug: 'media-communication',
+    name: 'Media, Journalism & Communication',
+    field: 'Social Sciences',
+    study_level: 'Undergraduate & Postgraduate',
+    duration: '3–4 yrs (UG) / 1–2 yrs (PG)',
+    destinations: ['United Kingdom', 'United States', 'Australia', 'Canada', 'Europe'],
+    description:
+      'Digital journalism, broadcast production, public relations and strategic communications.',
+    content: {
+      image_url:
+        'https://images.pexels.com/photos/2510428/pexels-photo-2510428.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      overview:
+        'Media & Communication blends newsroom production, digital media strategy, documentary filmmaking and global public relations.',
+      entry_requirements:
+        'HSSC / A-Levels for UG or a recognised bachelor’s degree for MA Media/Journalism, plus strong English proficiency.',
+      career_paths: [
+        'Broadcast & Digital Journalist',
+        'Public Relations Director',
+        'Media Producer',
+        'Corporate Communications Strategist',
+      ],
+    },
+    icon: 'users',
+    sort_order: 35,
+    is_published: true,
+    is_sample: false,
   },
   {
     id: 'course-other',

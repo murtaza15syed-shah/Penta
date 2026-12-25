@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
+import { HorizontalScrollStrip } from '@/components/public/horizontal-scroll-strip';
 import {
   Search,
   ExternalLink,
@@ -17,7 +19,7 @@ import {
 } from 'lucide-react';
 import type { Course, Destination, Scholarship, SiteSettings, University } from '@/lib/types';
 import { buildWhatsAppLink, WHATSAPP_MESSAGES } from '@/lib/whatsapp';
-import { InteractiveTouchIconCard } from '@/components/public/interactive-icon-badge';
+import { getCourseImageUrl } from '@/lib/course-images';
 
 /* ───────── Universities Directory Client Filter ───────── */
 
@@ -35,7 +37,6 @@ export function UniversitiesDirectory({
   const [search, setSearch] = useState('');
   const [destinationSlug, setDestinationSlug] = useState(initialDestination);
   const [fieldFilter, setFieldFilter] = useState('');
-  const [featuredOnly, setFeaturedOnly] = useState(false);
 
   const availableFields = useMemo(() => {
     const set = new Set<string>();
@@ -46,7 +47,6 @@ export function UniversitiesDirectory({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return universities.filter((u) => {
-      if (featuredOnly && !u.is_featured) return false;
       if (destinationSlug && u.destination?.slug !== destinationSlug) return false;
       if (fieldFilter && !(u.study_fields ?? []).includes(fieldFilter)) return false;
       if (q) {
@@ -55,13 +55,13 @@ export function UniversitiesDirectory({
       }
       return true;
     });
-  }, [universities, search, destinationSlug, fieldFilter, featuredOnly]);
+  }, [universities, search, destinationSlug, fieldFilter]);
 
   return (
     <div className="space-y-8">
       <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
         <div className="grid gap-4 md:grid-cols-12">
-          <div className="relative md:col-span-5">
+          <div className="relative md:col-span-6">
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
             <input
               type="search"
@@ -73,11 +73,11 @@ export function UniversitiesDirectory({
             />
           </div>
           <div className="md:col-span-3">
-            <select
+            <TransparentSelect
               value={destinationSlug}
               onChange={(e) => setDestinationSlug(e.target.value)}
               aria-label="Filter by destination"
-              className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg px-3 text-sm"
             >
               <option value="">All Destinations</option>
               {destinations.map((d) => (
@@ -85,14 +85,14 @@ export function UniversitiesDirectory({
                   {d.name}
                 </option>
               ))}
-            </select>
+            </TransparentSelect>
           </div>
-          <div className="md:col-span-2">
-            <select
+          <div className="md:col-span-3">
+            <TransparentSelect
               value={fieldFilter}
               onChange={(e) => setFieldFilter(e.target.value)}
               aria-label="Filter by study field"
-              className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg px-3 text-sm"
             >
               <option value="">All Study Fields</option>
               {availableFields.map((f) => (
@@ -100,17 +100,8 @@ export function UniversitiesDirectory({
                   {f}
                 </option>
               ))}
-            </select>
+            </TransparentSelect>
           </div>
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-charcoal md:col-span-2">
-            <input
-              type="checkbox"
-              checked={featuredOnly}
-              onChange={(e) => setFeaturedOnly(e.target.checked)}
-              className="h-4 w-4 rounded border-navy-300 text-navy-700"
-            />
-            Featured only
-          </label>
         </div>
       </div>
 
@@ -127,14 +118,13 @@ export function UniversitiesDirectory({
               ? 'Verified university profiles will appear here once published in the PENTA Admin Dashboard. Contact our consultants for tailored university shortlisting.'
               : 'Try clearing your search or selecting a different destination filter.'}
           </p>
-          {(search || destinationSlug || fieldFilter || featuredOnly) && (
+          {(search || destinationSlug || fieldFilter) && (
             <button
               type="button"
               onClick={() => {
                 setSearch('');
                 setDestinationSlug('');
                 setFieldFilter('');
-                setFeaturedOnly(false);
               }}
               className="mt-4 rounded-full border border-navy-200 px-5 py-2 text-sm font-semibold text-navy-700 hover:bg-navy-50"
             >
@@ -192,11 +182,6 @@ export function UniversitiesDirectory({
                         )}
                       </div>
                     </div>
-                    {u.is_featured && (
-                      <span className="shrink-0 rounded-full bg-gold-100 px-2.5 py-0.5 text-[11px] font-semibold text-gold-700">
-                        Featured
-                      </span>
-                    )}
                   </div>
 
                   <p className="mt-3 flex-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
@@ -278,10 +263,13 @@ export function CoursesDirectory({
   const [field, setField] = useState('');
   const [level, setLevel] = useState('');
 
-  const fields = useMemo(
-    () => Array.from(new Set(courses.map((c) => c.field).filter(Boolean))).sort(),
-    [courses]
-  );
+  const fields = useMemo(() => {
+    const unique = Array.from(new Set(courses.map((c) => c.field).filter(Boolean))).sort();
+    return [
+      ...unique.filter((f) => f.trim().toLowerCase() !== 'general'),
+      ...unique.filter((f) => f.trim().toLowerCase() === 'general'),
+    ];
+  }, [courses]);
   const levels = useMemo(
     () =>
       Array.from(
@@ -319,11 +307,11 @@ export function CoursesDirectory({
             />
           </div>
           <div className="md:col-span-3">
-            <select
+            <TransparentSelect
               value={field}
               onChange={(e) => setField(e.target.value)}
               aria-label="Filter by subject area"
-              className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg px-3 text-sm"
             >
               <option value="">All Subject Areas</option>
               {fields.map((f) => (
@@ -331,14 +319,14 @@ export function CoursesDirectory({
                   {f}
                 </option>
               ))}
-            </select>
+            </TransparentSelect>
           </div>
           <div className="md:col-span-3">
-            <select
+            <TransparentSelect
               value={level}
               onChange={(e) => setLevel(e.target.value)}
               aria-label="Filter by study level"
-              className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg px-3 text-sm"
             >
               <option value="">All Study Levels</option>
               {levels.map((l) => (
@@ -346,7 +334,7 @@ export function CoursesDirectory({
                   {l}
                 </option>
               ))}
-            </select>
+            </TransparentSelect>
           </div>
         </div>
       </div>
@@ -360,74 +348,84 @@ export function CoursesDirectory({
           </p>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <HorizontalScrollStrip ariaLabel="Courses and Programs" tone="light">
           {filtered.map((course) => {
             const wa = buildWhatsAppLink(settings, WHATSAPP_MESSAGES.course(course.name));
+            const coverImg = getCourseImageUrl(course);
             return (
-              <InteractiveTouchIconCard
+              <article
                 key={course.id}
-                icon={course.icon}
-                badgeClassName="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gold-100 text-gold-700"
-                iconClassName="h-6 w-6"
-                cardClassName="flex flex-col rounded-2xl border border-navy-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-gold-300 hover:shadow-lg"
-                headerRight={
-                  <div className="flex flex-wrap justify-end gap-1.5">
+                className="group flex w-[285px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-gold-400/80 hover:shadow-[0_22px_48px_-20px_rgba(18,52,90,0.22)] sm:w-[320px] lg:w-[340px]"
+              >
+                <div className="relative h-44 w-full overflow-hidden bg-navy-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverImg}
+                    alt={course.name}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-950/15 to-transparent" />
+                  <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5">
                     {course.field && (
-                      <span className="rounded-full bg-navy-50 px-2.5 py-0.5 text-xs font-medium text-navy-700">
+                      <span className="rounded-full border border-white/25 bg-navy-950/50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300 backdrop-blur-md">
                         {course.field}
                       </span>
                     )}
                     {course.study_level && (
-                      <span className="rounded-full bg-gold-50 px-2.5 py-0.5 text-xs font-medium text-gold-700">
+                      <span className="rounded-full border border-white/20 bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
                         {course.study_level}
                       </span>
                     )}
                   </div>
-                }
-              >
-                <h3 className="mt-4 text-xl font-semibold text-navy-700">{course.name}</h3>
-                {course.duration && (
-                  <p className="mt-1 text-xs font-medium text-navy-500">
-                    Typical duration: {course.duration}
-                  </p>
-                )}
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {course.description}
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-navy-50 pt-4">
-                  <RectangleButtons
-                    variant="launch-button"
-                    mode="dark"
-                    tone="navy"
-                    size="sm"
-                    href={`/courses/${course.slug}`}
-                    trailingIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                  >
-                    Course Details
-                  </RectangleButtons>
-                  {wa.configured ? (
-                    <a
-                      href={wa.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 py-2 text-xs font-semibold text-white transition hover:brightness-95"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      Ask on WhatsApp
-                    </a>
-                  ) : (
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center rounded-full border border-navy-200 px-3.5 py-2 text-xs font-semibold text-navy-700 hover:bg-navy-50"
-                    >
-                      Enquire
-                    </Link>
-                  )}
                 </div>
-              </InteractiveTouchIconCard>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="font-heading text-xl font-semibold text-navy-700 group-hover:text-gold-700">
+                    {course.name}
+                  </h3>
+                  {course.duration && (
+                    <p className="mt-1 text-xs font-medium text-navy-500">
+                      Typical duration: {course.duration}
+                    </p>
+                  )}
+                  <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                    {course.description}
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-navy-50 pt-4">
+                    <RectangleButtons
+                      variant="launch-button"
+                      mode="dark"
+                      tone="navy"
+                      size="sm"
+                      href={`/courses/${course.slug}`}
+                    >
+                      Course Details
+                    </RectangleButtons>
+                    {wa.configured ? (
+                      <a
+                        href={wa.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center rounded-full bg-[#25D366] px-3.5 py-2 text-xs font-semibold text-white transition hover:brightness-95"
+                      >
+                        Ask on WhatsApp
+                      </a>
+                    ) : (
+                      <Link
+                        href="/contact"
+                        className="inline-flex items-center rounded-full border border-navy-200 px-3.5 py-2 text-xs font-semibold text-navy-700 hover:bg-navy-50"
+                      >
+                        Enquire
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </article>
             );
           })}
-        </div>
+        </HorizontalScrollStrip>
       )}
     </div>
   );
@@ -492,11 +490,11 @@ export function ScholarshipsDirectory({
             />
           </div>
           <div className="md:col-span-3">
-            <select
+            <TransparentSelect
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               aria-label="Filter by country"
-              className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg px-3 text-sm"
             >
               <option value="">All Countries</option>
               {countries.map((c) => (
@@ -504,14 +502,14 @@ export function ScholarshipsDirectory({
                   {c}
                 </option>
               ))}
-            </select>
+            </TransparentSelect>
           </div>
           <div className="md:col-span-2">
-            <select
+            <TransparentSelect
               value={fundingType}
               onChange={(e) => setFundingType(e.target.value)}
               aria-label="Filter by funding type"
-              className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg px-3 text-sm"
             >
               <option value="">All Funding</option>
               {fundingTypes.map((f) => (
@@ -519,7 +517,7 @@ export function ScholarshipsDirectory({
                   {f}
                 </option>
               ))}
-            </select>
+            </TransparentSelect>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-charcoal md:col-span-2">
             <input

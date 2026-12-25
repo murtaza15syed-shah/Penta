@@ -66,7 +66,6 @@ export default async function UniversityDetailPage({
             : university.destination?.name || 'International University Profile'
         }
         imageUrl={university.image_url || undefined}
-        badge={university.is_featured ? 'Featured Listing' : undefined}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Universities', href: '/universities' },

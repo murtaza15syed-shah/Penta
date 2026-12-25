@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Service } from '@/lib/types';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 const ICONS = [
   'compass',
@@ -225,17 +226,17 @@ export default function AdminServicesPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Icon</label>
-              <select
+              <TransparentSelect
                 value={editing.icon}
                 onChange={(e) => setEditing({ ...editing, icon: e.target.value })}
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 {ICONS.map((ic) => (
                   <option key={ic} value={ic}>
                     {ic}
                   </option>
                 ))}
-              </select>
+              </TransparentSelect>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Order</label>

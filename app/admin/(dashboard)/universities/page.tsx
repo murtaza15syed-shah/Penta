@@ -20,6 +20,7 @@ import {
 import type { Destination, University } from '@/lib/types';
 import { MediaPickerModal } from '@/components/admin/media-picker-modal';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 interface FormState {
   id?: string;
@@ -60,10 +61,19 @@ export default function AdminUniversitiesPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [destFilter, setDestFilter] = useState('');
+  const [homepageOnlyFilter, setHomepageOnlyFilter] = useState(false);
   const [editing, setEditing] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [pickerTarget, setPickerTarget] = useState<'logo_url' | 'image_url' | null>(null);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const MAX_HOMEPAGE_UNIVERSITIES = 4;
+
+  const homepageCount = useMemo(
+    () => items.filter((u) => u.is_featured).length,
+    [items]
+  );
 
   async function load() {
     setLoading(true);
@@ -88,11 +98,12 @@ export default function AdminUniversitiesPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((u) => {
+      if (homepageOnlyFilter && !u.is_featured) return false;
       if (destFilter && u.destination_id !== destFilter) return false;
       if (q && !`${u.name} ${u.city || ''} ${u.description}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [items, search, destFilter]);
+  }, [items, search, destFilter, homepageOnlyFilter]);
 
   function openEdit(u: University) {
     const c = (u.content ?? {}) as Record<string, unknown>;
@@ -172,6 +183,48 @@ export default function AdminUniversitiesPage() {
     await load();
   }
 
+  async function toggleHomepage(u: University) {
+    const nextFeatured = !u.is_featured;
+    if (nextFeatured && homepageCount >= MAX_HOMEPAGE_UNIVERSITIES) {
+      setNotice({
+        type: 'err',
+        text: `Only ${MAX_HOMEPAGE_UNIVERSITIES} universities can be shown on the homepage at once. Remove one from the homepage first.`,
+      });
+      return;
+    }
+    setTogglingId(u.id);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/content/universities/${u.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...u,
+          destination: undefined,
+          is_featured: nextFeatured,
+          is_published: nextFeatured ? true : u.is_published,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setNotice({
+          type: 'err',
+          text: data.error || 'Could not update homepage selection.',
+        });
+        return;
+      }
+      setNotice({
+        type: 'ok',
+        text: nextFeatured
+          ? `Added "${u.name}" to the Homepage Popular Universities section.`
+          : `Removed "${u.name}" from the Homepage.`,
+      });
+      await load();
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
   async function handleDelete(u: University) {
     if (!window.confirm(`Permanently delete "${u.name}"?`)) return;
     const res = await fetch(`/api/admin/content/universities/${u.id}`, { method: 'DELETE' });
@@ -187,8 +240,8 @@ export default function AdminUniversitiesPage() {
         <div>
           <h1 className="text-3xl font-semibold text-navy-700">Universities Directory</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Add, edit, feature or unpublish universities. Only add verified information and never
-            imply unverified partnerships.
+            Add, edit or unpublish universities and choose up to 4 to show on the homepage. Only add
+            verified information and never imply unverified partnerships.
           </p>
         </div>
         <RectangleButtons
@@ -255,10 +308,10 @@ export default function AdminUniversitiesPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Destination Country</label>
-              <select
+              <TransparentSelect
                 value={editing.destination_id}
                 onChange={(e) => setEditing({ ...editing, destination_id: e.target.value })}
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="">Select destination…</option>
                 {destinations.map((d) => (
@@ -266,7 +319,7 @@ export default function AdminUniversitiesPage() {
                     {d.name}
                   </option>
                 ))}
-              </select>
+              </TransparentSelect>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">City</label>
@@ -364,26 +417,15 @@ export default function AdminUniversitiesPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-navy-100 pt-4">
-            <div className="flex flex-wrap gap-5">
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-navy-700">
-                <input
-                  type="checkbox"
-                  checked={editing.is_published}
-                  onChange={(e) => setEditing({ ...editing, is_published: e.target.checked })}
-                  className="h-4 w-4 rounded"
-                />
-                Show on Website
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gold-700">
-                <input
-                  type="checkbox"
-                  checked={editing.is_featured}
-                  onChange={(e) => setEditing({ ...editing, is_featured: e.target.checked })}
-                  className="h-4 w-4 rounded"
-                />
-                Feature on Homepage
-              </label>
-            </div>
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-navy-700">
+              <input
+                type="checkbox"
+                checked={editing.is_published}
+                onChange={(e) => setEditing({ ...editing, is_published: e.target.checked })}
+                className="h-4 w-4 rounded"
+              />
+              Show on Website
+            </label>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -408,6 +450,47 @@ export default function AdminUniversitiesPage() {
         </form>
       ) : (
         <>
+          {/* Homepage 5-Slot Selection Summary Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold-300/70 bg-gradient-to-r from-navy-800 via-navy-700 to-navy-800 px-5 py-4 text-white shadow-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gold-500 text-navy-950">
+                <Star className="h-4 w-4 fill-current" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-white">
+                  Homepage Popular Universities: {homepageCount} / {MAX_HOMEPAGE_UNIVERSITIES} Selected
+                </p>
+                <p className="text-xs text-navy-200">
+                  Use the &ldquo;Add to Homepage&rdquo; button under any university below to choose
+                  which 4 appear on the homepage.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {Array.from({ length: MAX_HOMEPAGE_UNIVERSITIES }).map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-2.5 w-6 rounded-full transition-colors ${
+                      idx < homepageCount ? 'bg-gold-400' : 'bg-white/20'
+                    }`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setHomepageOnlyFilter((v) => !v)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  homepageOnlyFilter
+                    ? 'bg-gold-500 text-navy-950'
+                    : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                {homepageOnlyFilter ? 'Showing Homepage Only' : 'Filter: Homepage Only'}
+              </button>
+            </div>
+          </div>
+
           <div className="flex flex-wrap gap-3 rounded-2xl border border-navy-100 bg-white p-4 shadow-sm">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -419,10 +502,10 @@ export default function AdminUniversitiesPage() {
                 className="h-9 w-full rounded-lg border border-input bg-offwhite pl-9 pr-3 text-sm"
               />
             </div>
-            <select
+            <TransparentSelect
               value={destFilter}
               onChange={(e) => setDestFilter(e.target.value)}
-              className="h-9 rounded-lg border border-input bg-offwhite px-3 text-sm"
+              className="h-9 rounded-lg px-3 text-sm"
             >
               <option value="">All Destinations</option>
               {destinations.map((d) => (
@@ -430,7 +513,7 @@ export default function AdminUniversitiesPage() {
                   {d.name}
                 </option>
               ))}
-            </select>
+            </TransparentSelect>
           </div>
 
           {loading ? (
@@ -460,8 +543,8 @@ export default function AdminUniversitiesPage() {
                     </div>
                     <div className="flex items-center gap-1">
                       {u.is_featured && (
-                        <span className="rounded-full bg-gold-100 p-1 text-gold-700" title="Featured">
-                          <Star className="h-3.5 w-3.5 fill-current" />
+                        <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[10px] font-bold text-gold-800" title="Shown on Homepage">
+                          Homepage
                         </span>
                       )}
                       <span
@@ -478,40 +561,69 @@ export default function AdminUniversitiesPage() {
                   <p className="mt-2.5 flex-1 line-clamp-2 text-xs text-muted-foreground">
                     {u.description}
                   </p>
-                  <div className="mt-4 flex items-center gap-1.5 border-t border-navy-50 pt-3">
-                    <RectangleButtons
-                      variant="launch-button"
-                      mode="dark"
-                      tone="navy"
-                      size="xs"
-                      type="button"
-                      onClick={() => openEdit(u)}
-                      leadingIcon={<Edit3 className="h-3.5 w-3.5" />}
-                    >
-                      Edit
-                    </RectangleButtons>
+                  <div className="mt-4 space-y-2.5 border-t border-navy-50 pt-3">
                     <button
                       type="button"
-                      onClick={() => togglePublish(u)}
-                      className="inline-flex items-center gap-1 rounded-full border border-navy-200 px-3 py-1.5 text-xs font-semibold text-navy-700"
+                      disabled={
+                        togglingId === u.id ||
+                        (!u.is_featured && homepageCount >= MAX_HOMEPAGE_UNIVERSITIES)
+                      }
+                      onClick={() => toggleHomepage(u)}
+                      className={`flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        u.is_featured
+                          ? 'bg-gold-100 text-gold-900 ring-1 ring-gold-400/70 hover:bg-gold-200'
+                          : 'border border-navy-200 bg-offwhite text-navy-700 hover:border-gold-400 hover:bg-gold-50'
+                      }`}
                     >
-                      {u.is_published ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      {u.is_published ? 'Hide' : 'Publish'}
+                      <Star
+                        className={`h-3.5 w-3.5 ${
+                          u.is_featured ? 'fill-gold-600 text-gold-600' : 'text-gold-600'
+                        }`}
+                      />
+                      {togglingId === u.id
+                        ? 'Updating…'
+                        : u.is_featured
+                          ? 'On Homepage (Click to Remove)'
+                          : homepageCount >= MAX_HOMEPAGE_UNIVERSITIES
+                            ? 'Homepage Full (4/4 Selected)'
+                            : 'Add to Homepage'}
                     </button>
-                    <Link
-                      href={`/universities/${u.slug}`}
-                      target="_blank"
-                      className="rounded-full p-1.5 text-navy-600 hover:bg-offwhite"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(u)}
-                      className="ml-auto rounded-full p-1.5 text-red-600 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <RectangleButtons
+                        variant="launch-button"
+                        mode="dark"
+                        tone="navy"
+                        size="xs"
+                        type="button"
+                        onClick={() => openEdit(u)}
+                        leadingIcon={<Edit3 className="h-3.5 w-3.5" />}
+                      >
+                        Edit
+                      </RectangleButtons>
+                      <button
+                        type="button"
+                        onClick={() => togglePublish(u)}
+                        className="inline-flex items-center gap-1 rounded-full border border-navy-200 px-3 py-1.5 text-xs font-semibold text-navy-700"
+                      >
+                        {u.is_published ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        {u.is_published ? 'Hide' : 'Publish'}
+                      </button>
+                      <Link
+                        href={`/universities/${u.slug}`}
+                        target="_blank"
+                        className="rounded-full p-1.5 text-navy-600 hover:bg-offwhite"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(u)}
+                        className="ml-auto rounded-full p-1.5 text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

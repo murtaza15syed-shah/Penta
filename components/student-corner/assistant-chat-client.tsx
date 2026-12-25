@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bot, Send, MessageCircle, Wrench, AlertCircle, User } from 'lucide-react';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
@@ -22,10 +22,12 @@ export function AssistantChatClient({
   aiConfigured,
   waHref,
   waConfigured,
+  initialQuestion,
 }: {
   aiConfigured: boolean;
   waHref: string;
   waConfigured: boolean;
+  initialQuestion?: string;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -34,10 +36,21 @@ export function AssistantChatClient({
         'Hello! I am the PENTA Foreign Education AI Study Abroad Assistant. Ask me general questions about study destinations, courses, scholarships, or how PENTA can guide your application. For personal eligibility checks or exact university fees, I will connect you with a human PENTA consultant.',
     },
   ]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialQuestion?.trim() || '');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [configWarning, setConfigWarning] = useState(!aiConfigured);
+  const autoSentRef = useRef(false);
+
+  useEffect(() => {
+    const q = initialQuestion?.trim();
+    if (!q || autoSentRef.current) return;
+    autoSentRef.current = true;
+    if (aiConfigured) {
+      void sendMessage(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion, aiConfigured]);
 
   async function sendMessage(text: string) {
     const trimmed = text.trim();

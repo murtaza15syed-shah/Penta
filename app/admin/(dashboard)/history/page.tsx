@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { History, RotateCcw, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
 import type { ContentVersion } from '@/lib/types';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 export default function AdminHistoryPage() {
   const [versions, setVersions] = useState<ContentVersion[]>([]);
@@ -68,10 +69,10 @@ export default function AdminHistoryPage() {
             previous versions safely.
           </p>
         </div>
-        <select
+        <TransparentSelect
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="h-10 rounded-lg border border-input bg-white px-3 text-sm"
+          className="h-10 rounded-lg px-3 text-sm"
         >
           <option value="">All Content Types</option>
           <option value="homepage_snapshot">Full Homepage Snapshots</option>
@@ -85,7 +86,7 @@ export default function AdminHistoryPage() {
           <option value="page">Pages &amp; Legal</option>
           <option value="ticker">Announcement Bar</option>
           <option value="site_settings">Website Settings</option>
-        </select>
+        </TransparentSelect>
       </div>
 
       {notice && (

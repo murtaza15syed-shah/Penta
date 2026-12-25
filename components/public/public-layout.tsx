@@ -55,13 +55,12 @@ export async function PublicLayout({
       data-homepage={isHomepage ? 'true' : undefined}
     >
       <div
-        className={`sticky top-0 z-50 ${
-          overlayHero
-            ? activeTicker
-              ? '-mb-[64px] lg:-mb-[72px]'
-              : '-mb-[72px] lg:-mb-[80px]'
-            : ''
-        }`}
+        className={`sticky top-0 z-50 ${overlayHero
+          ? activeTicker
+            ? '-mb-[64px] lg:-mb-[72px]'
+            : '-mb-[72px] lg:-mb-[80px]'
+          : ''
+          }`}
       >
         <Header
           settings={settings}
@@ -73,7 +72,7 @@ export async function PublicLayout({
         />
       </div>
       <main className="flex-1">{children}</main>
-      <Footer settings={settings} destinations={destinations} />
+      <Footer settings={settings} />
       <FloatingWhatsApp href={wa.href} configured={wa.configured} />
     </div>
   );

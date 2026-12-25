@@ -19,6 +19,7 @@ import {
 import type { Destination, DestinationFaq } from '@/lib/types';
 import { MediaPickerModal } from '@/components/admin/media-picker-modal';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 interface FormState {
   id?: string;
@@ -501,15 +502,15 @@ export default function AdminDestinationsPage() {
                 className="h-9 w-full rounded-lg border border-input bg-offwhite pl-9 pr-3 text-sm"
               />
             </div>
-            <select
+            <TransparentSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'published' | 'draft')}
-              className="h-9 rounded-lg border border-input bg-offwhite px-3 text-sm"
+              className="h-9 rounded-lg px-3 text-sm"
             >
               <option value="all">All Statuses</option>
               <option value="published">Published</option>
               <option value="draft">Hidden / Draft</option>
-            </select>
+            </TransparentSelect>
           </div>
 
           {loading ? (

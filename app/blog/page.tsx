@@ -51,6 +51,8 @@ export default async function BlogPage() {
                       <img
                         src={post.cover_image_url}
                         alt={post.title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                     </div>

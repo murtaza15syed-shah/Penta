@@ -24,6 +24,7 @@ import {
 import type { HomepageSection } from '@/lib/types';
 import { MediaPickerModal } from '@/components/admin/media-picker-modal';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 const ICON_OPTIONS = [
   'compass',
@@ -592,14 +593,14 @@ export default function WebsiteEditorPage() {
               </div>
 
               {showAddMenu && (
-                <div className="mb-4 space-y-2 rounded-xl border border-gold-200 bg-gold-50 p-3">
+                <div className="mb-4 space-y-2 rounded-2xl border border-white/70 bg-white/55 p-3 shadow-[0_18px_45px_rgba(18,52,90,0.16)] ring-1 ring-navy-900/10 backdrop-blur-xl">
                   <p className="text-xs font-semibold text-navy-800">Choose a Ready-Made Block:</p>
                   {BLOCK_TEMPLATES.map((tpl) => (
                     <button
                       key={tpl.type}
                       type="button"
                       onClick={() => handleAddTemplate(tpl)}
-                      className="block w-full rounded-lg border border-navy-100 bg-white p-2.5 text-left transition hover:border-gold-500"
+                      className="penta-select-option block w-full rounded-xl border border-navy-200/50 bg-white/55 p-2.5 text-left backdrop-blur-md transition hover:border-gold-500 hover:bg-white/80"
                     >
                       <p className="text-xs font-semibold text-navy-700">{tpl.label}</p>
                       <p className="text-[11px] text-muted-foreground">{tpl.description}</p>
@@ -749,18 +750,18 @@ export default function WebsiteEditorPage() {
                       <label className="mb-1.5 block text-xs font-semibold text-navy-700">
                         Section Background Style
                       </label>
-                      <select
+                      <TransparentSelect
                         value={editTone}
                         onChange={(e) =>
                           setEditTone(e.target.value as 'auto' | 'white' | 'light' | 'navy')
                         }
-                        className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+                        className="h-10 w-full rounded-lg px-3 text-sm"
                       >
                         <option value="auto">Automatic (Default)</option>
                         <option value="white">Clean White</option>
                         <option value="light">Soft Off-White (#F4F7FB)</option>
                         <option value="navy">Deep PENTA Navy (#12345A)</option>
-                      </select>
+                      </TransparentSelect>
                     </div>
                   </div>
 
@@ -803,6 +804,89 @@ export default function WebsiteEditorPage() {
                       className="w-full rounded-lg border border-input bg-offwhite p-3 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
                     />
                   </div>
+
+                  {/* Auto-Scroll Rotation Controls for Why Choose PENTA & How It Works */}
+                  {(selectedSection.section_key === 'why' ||
+                    selectedSection.section_key === 'how' ||
+                    selectedSection.section_type === 'why' ||
+                    selectedSection.section_type === 'how') && (() => {
+                    const autoScrollOn = editContent.auto_scroll_enabled !== false;
+                    const rawSpd = Number(editContent.auto_scroll_speed);
+                    const speedVal =
+                      Number.isFinite(rawSpd) && rawSpd >= 8 && rawSpd <= 90
+                        ? Math.round(rawSpd)
+                        : 28;
+                    return (
+                      <div className="space-y-4 rounded-xl border border-navy-100 bg-offwhite p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <h3 className="text-sm font-semibold text-navy-700">
+                              Auto-Scroll Rotation Settings
+                            </h3>
+                            <p className="text-xs text-muted-foreground">
+                              Control continuous card scrolling and how fast cards rotate on the homepage.
+                            </p>
+                          </div>
+                          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-navy-700">
+                            <input
+                              type="checkbox"
+                              checked={autoScrollOn}
+                              onChange={(e) =>
+                                updateField('auto_scroll_enabled', e.target.checked)
+                              }
+                              className="h-4 w-4 rounded accent-navy-700"
+                            />
+                            Auto-Scroll ON
+                          </label>
+                        </div>
+
+                        {autoScrollOn && (
+                          <div className="space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <label className="text-xs font-semibold text-navy-700">
+                                Rotation Speed: <span className="text-gold-700">{speedVal} seconds</span> per full loop
+                              </label>
+                              <div className="flex items-center gap-1.5">
+                                {[
+                                  { label: 'Fast (15s)', val: 15 },
+                                  { label: 'Medium (28s)', val: 28 },
+                                  { label: 'Slow (45s)', val: 45 },
+                                ].map((preset) => (
+                                  <button
+                                    key={preset.val}
+                                    type="button"
+                                    onClick={() => updateField('auto_scroll_speed', preset.val)}
+                                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                                      speedVal === preset.val
+                                        ? 'bg-navy-700 text-white'
+                                        : 'border border-navy-200 bg-white text-navy-700 hover:bg-navy-50'
+                                    }`}
+                                  >
+                                    {preset.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <input
+                              type="range"
+                              min={8}
+                              max={90}
+                              step={1}
+                              value={speedVal}
+                              onChange={(e) =>
+                                updateField('auto_scroll_speed', Number(e.target.value))
+                              }
+                              className="w-full accent-navy-700"
+                            />
+                            <div className="flex justify-between text-[11px] text-muted-foreground">
+                              <span>Faster (8s)</span>
+                              <span>Slower (90s)</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Body paragraph for rich text custom sections */}
                   {('body' in editContent || selectedSection.section_type === 'rich_text') && (
@@ -1018,21 +1102,21 @@ export default function WebsiteEditorPage() {
                       {(editContent.items as Array<Record<string, string>>).map((item, i) => (
                         <div key={i} className="space-y-2 rounded-lg border border-navy-100 bg-white p-3">
                           <div className="flex gap-2">
-                            <select
+                            <TransparentSelect
                               value={item.icon || 'compass'}
                               onChange={(e) => {
                                 const list = [...(editContent.items as Array<Record<string, string>>)];
                                 list[i] = { ...list[i], icon: e.target.value };
                                 updateField('items', list);
                               }}
-                              className="h-9 rounded-lg border border-input bg-offwhite px-2 text-xs"
+                              className="h-9 rounded-lg px-2.5 text-xs"
                             >
                               {ICON_OPTIONS.map((ic) => (
                                 <option key={ic} value={ic}>
                                   {ic}
                                 </option>
                               ))}
-                            </select>
+                            </TransparentSelect>
                             <input
                               type="text"
                               value={item.title || ''}

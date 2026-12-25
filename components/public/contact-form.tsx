@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Send, AlertCircle } from 'lucide-react';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 export function ContactEnquiryForm({
   destinations,
@@ -142,11 +143,11 @@ export function ContactEnquiryForm({
           <label htmlFor="contact-dest" className="mb-1.5 block text-xs font-semibold text-navy-700">
             Preferred Destination
           </label>
-          <select
+          <TransparentSelect
             id="contact-dest"
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
-            className="h-11 w-full rounded-lg border border-input bg-offwhite px-3.5 text-sm focus:border-navy-600 focus:bg-white focus:outline-none"
+            className="h-11 w-full rounded-lg px-3.5 text-sm"
           >
             <option value="">Not sure yet</option>
             {destinations.map((d) => (
@@ -154,7 +155,7 @@ export function ContactEnquiryForm({
                 {d.name}
               </option>
             ))}
-          </select>
+          </TransparentSelect>
         </div>
       </div>
 

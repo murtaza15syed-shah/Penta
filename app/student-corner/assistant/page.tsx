@@ -15,9 +15,15 @@ export const metadata: Metadata = {
   alternates: { canonical: '/student-corner/assistant' },
 };
 
-export default async function AssistantPage() {
+export default async function AssistantPage({
+  searchParams,
+}: {
+  searchParams?: { q?: string | string[] };
+}) {
   const settings = await getSiteSettings();
   const wa = buildWhatsAppLink(settings, WHATSAPP_MESSAGES.general);
+  const rawQuery = searchParams?.q;
+  const initialQuestion = Array.isArray(rawQuery) ? rawQuery[0] : rawQuery;
 
   return (
     <PublicLayout whatsAppMessage={WHATSAPP_MESSAGES.general}>
@@ -37,6 +43,7 @@ export default async function AssistantPage() {
             aiConfigured={isAiConfigured()}
             waHref={wa.href}
             waConfigured={wa.configured}
+            initialQuestion={initialQuestion}
           />
         </div>
       </section>

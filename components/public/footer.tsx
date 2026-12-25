@@ -5,7 +5,6 @@ import type { SiteSettings } from '@/lib/types';
 
 interface FooterProps {
   settings: SiteSettings;
-  destinations: { name: string; slug: string }[];
 }
 
 const NAV_LINKS = [
@@ -36,12 +35,12 @@ const SOCIAL_ICONS: Record<string, typeof Facebook> = {
   youtube: Youtube,
 };
 
-export function Footer({ settings, destinations }: FooterProps) {
+export function Footer({ settings }: FooterProps) {
   const socials = Object.entries(settings.social_links ?? {}).filter(([, url]) => url);
 
   return (
     <footer className="bg-navy-700 text-white">
-      <div className="container-penta grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
+      <div className="container-penta grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-3 lg:py-16">
         <div className="space-y-4">
           <Logo variant="white" logoUrl={settings.logo_url} companyName={settings.company_name} />
           <p className="text-sm leading-relaxed text-navy-100">
@@ -81,24 +80,6 @@ export function Footer({ settings, destinations }: FooterProps) {
                   className="text-sm text-navy-100 transition-colors hover:text-gold-400"
                 >
                   {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Study destinations">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gold-400">
-            Destinations
-          </h3>
-          <ul className="space-y-2.5">
-            {destinations.slice(0, 8).map((d) => (
-              <li key={d.slug}>
-                <Link
-                  href={`/destinations/${d.slug}`}
-                  className="text-sm text-navy-100 transition-colors hover:text-gold-400"
-                >
-                  {d.name}
                 </Link>
               </li>
             ))}

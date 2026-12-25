@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
+import type { Course } from '@/lib/types';
+import { MediaPickerModal } from '@/components/admin/media-picker-modal';
 import {
   Plus,
   Search,
@@ -12,11 +15,11 @@ import {
   EyeOff,
   Save,
   X,
+  Image as ImageIcon,
   ExternalLink,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import type { Course } from '@/lib/types';
 
 const ICONS = [
   'laptop',
@@ -41,6 +44,7 @@ interface FormState {
   duration: string;
   destinations_text: string;
   description: string;
+  image_url: string;
   overview: string;
   entry_requirements: string;
   career_paths_text: string;
@@ -58,6 +62,7 @@ const EMPTY_FORM: FormState = {
   duration: '',
   destinations_text: '',
   description: '',
+  image_url: '',
   overview: '',
   entry_requirements: '',
   career_paths_text: '',
@@ -73,6 +78,7 @@ export default function AdminCoursesPage() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   async function load() {
@@ -108,6 +114,7 @@ export default function AdminCoursesPage() {
       duration: c.duration || '',
       destinations_text: (c.destinations ?? []).join(', '),
       description: c.description || '',
+      image_url: typeof extra.image_url === 'string' ? extra.image_url : '',
       overview: typeof extra.overview === 'string' ? extra.overview : '',
       entry_requirements:
         typeof extra.entry_requirements === 'string' ? extra.entry_requirements : '',
@@ -138,6 +145,7 @@ export default function AdminCoursesPage() {
         .filter(Boolean),
       description: editing.description,
       content: {
+        image_url: editing.image_url,
         overview: editing.overview,
         entry_requirements: editing.entry_requirements,
         career_paths: editing.career_paths_text
@@ -260,17 +268,17 @@ export default function AdminCoursesPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Study Level</label>
-              <select
+              <TransparentSelect
                 value={editing.study_level}
                 onChange={(e) => setEditing({ ...editing, study_level: e.target.value })}
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="Undergraduate & Postgraduate">Undergraduate &amp; Postgraduate</option>
                 <option value="Undergraduate">Undergraduate</option>
                 <option value="Postgraduate">Postgraduate</option>
                 <option value="Diploma / Foundation">Diploma / Foundation</option>
                 <option value="All Levels">All Levels</option>
-              </select>
+              </TransparentSelect>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Typical Duration</label>
@@ -284,17 +292,17 @@ export default function AdminCoursesPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Icon</label>
-              <select
+              <TransparentSelect
                 value={editing.icon}
                 onChange={(e) => setEditing({ ...editing, icon: e.target.value })}
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 {ICONS.map((ic) => (
                   <option key={ic} value={ic}>
                     {ic}
                   </option>
                 ))}
-              </select>
+              </TransparentSelect>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Display Order</label>
@@ -304,6 +312,28 @@ export default function AdminCoursesPage() {
                 onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })}
                 className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-navy-700">
+              Course Cover Image (Optional — leave blank for curated subject photo)
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={editing.image_url}
+                onChange={(e) => setEditing({ ...editing, image_url: e.target.value })}
+                placeholder="https://… or choose from Media Library"
+                className="h-10 flex-1 rounded-lg border border-input bg-offwhite px-3 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setMediaOpen(true)}
+                className="inline-flex items-center gap-1 rounded-lg border border-navy-200 px-3 text-xs font-semibold text-navy-700 hover:bg-navy-50"
+              >
+                <ImageIcon className="h-4 w-4 text-gold-600" /> Choose Image
+              </button>
             </div>
           </div>
 
@@ -483,6 +513,13 @@ export default function AdminCoursesPage() {
           )}
         </>
       )}
+      <MediaPickerModal
+        open={mediaOpen}
+        onClose={() => setMediaOpen(false)}
+        onSelect={(asset) => {
+          if (editing) setEditing({ ...editing, image_url: asset.url });
+        }}
+      />
     </div>
   );
 }

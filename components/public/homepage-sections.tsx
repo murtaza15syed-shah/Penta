@@ -9,10 +9,17 @@ import {
 import type { HomepageSection, SiteSettings } from '@/lib/types';
 import {
   InteractiveDestinationCard,
-  InteractiveLinkCard,
   InteractiveWhyCard,
 } from '@/components/public/interactive-icon-badge';
+import { HorizontalScrollStrip } from '@/components/public/horizontal-scroll-strip';
+import { AutoScrollCarousel } from '@/components/public/auto-scroll-carousel';
+import { ServicesShowcase } from '@/components/public/services-showcase';
+import { UniversitiesShowcase } from '@/components/public/universities-showcase';
+import { CoursesShowcase } from '@/components/public/courses-showcase';
+import { ScholarshipsShowcase } from '@/components/public/scholarships-showcase';
+import { AiCornerShowcase } from '@/components/public/ai-corner-showcase';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { optimizeImageUrl } from '@/lib/course-images';
 import { buildWhatsAppLink, WHATSAPP_MESSAGES } from '@/lib/whatsapp';
 
 const str = (c: Record<string, unknown>, k: string, fallback = '') =>
@@ -211,8 +218,9 @@ export function Hero({
       {imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={imageUrl}
+          src={optimizeImageUrl(imageUrl, 1400)}
           alt="International students on a university campus"
+          fetchPriority="high"
           decoding="async"
           className="absolute inset-0 -z-20 h-full w-full object-cover"
         />
@@ -290,21 +298,22 @@ export function DestinationsSection({
           Study destinations will appear here once published.
         </p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <HorizontalScrollStrip ariaLabel="Study Destinations" tone={tone}>
           {destinations.map((d) => (
             <InteractiveDestinationCard
               key={d.id}
               href={`/destinations/${d.slug}`}
-              className="flex flex-col overflow-hidden rounded-xl border border-navy-100 bg-white shadow-sm hover:border-gold-300"
+              className="flex w-[265px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-navy-100 bg-white shadow-sm hover:border-gold-300 sm:w-[285px] lg:w-[295px]"
             >
               <div className="relative h-40 w-full overflow-hidden bg-navy-800">
                 {d.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={d.image_url}
+                    src={optimizeImageUrl(d.image_url, 640)}
                     alt={`Study in ${d.name}`}
                     loading="lazy"
                     decoding="async"
+                    draggable={false}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 ) : (
@@ -331,7 +340,7 @@ export function DestinationsSection({
               </div>
             </InteractiveDestinationCard>
           ))}
-        </div>
+        </HorizontalScrollStrip>
       )}
       {str(c, 'link_label') && str(c, 'link_href') && (
         <div className="mt-8">
@@ -354,6 +363,10 @@ export function WhySection({ section }: { section: HomepageSection }) {
     ? (c.items as { icon: string; title: string; description: string }[])
     : [];
   const tone = resolveTone(section, 'white');
+  const autoScrollEnabled = c.auto_scroll_enabled !== false;
+  const rawSpeed = typeof c.auto_scroll_speed === 'number' ? c.auto_scroll_speed : Number(c.auto_scroll_speed);
+  const speedSeconds = Number.isFinite(rawSpeed) && rawSpeed > 0 ? rawSpeed : 28;
+
   return (
     <SectionShell
       sectionKey={section.section_key}
@@ -361,16 +374,26 @@ export function WhySection({ section }: { section: HomepageSection }) {
       subtext={str(c, 'subtext')}
       tone={tone}
     >
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, idx) => (
+      <AutoScrollCarousel
+        ariaLabel="Why Choose PENTA"
+        tone={tone}
+        enabled={autoScrollEnabled}
+        speedSeconds={speedSeconds}
+        fallbackGridClassName="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        items={items.map((item, idx) => (
           <InteractiveWhyCard
             key={`${item.title}-${idx}`}
             icon={item.icon || 'compass'}
             title={item.title}
             description={item.description}
+            className={
+              autoScrollEnabled
+                ? 'flex w-[285px] flex-col sm:w-[320px] lg:w-[345px]'
+                : ''
+            }
           />
         ))}
-      </div>
+      />
     </SectionShell>
   );
 }
@@ -388,10 +411,14 @@ export function ServicesSection({
     title: string;
     icon: string;
     short_description: string;
+    content?: Record<string, unknown>;
   }[];
 }) {
   const c = section.content;
   const tone = resolveTone(section, 'light');
+  const linkLabel = str(c, 'link_label', 'View All Services');
+  const linkHref = str(c, 'link_href', '/services');
+
   return (
     <SectionShell
       sectionKey={section.section_key}
@@ -399,33 +426,13 @@ export function ServicesSection({
       subtext={str(c, 'subtext')}
       tone={tone}
     >
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {services.map((s) => (
-          <InteractiveLinkCard
-            key={s.id}
-            href={`/services/${s.slug}`}
-            icon={s.icon}
-            badgeClassName="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-navy-700 text-gold-400"
-            cardClassName="flex flex-col rounded-xl border border-navy-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-gold-300 hover:shadow-lg"
-          >
-            <h3 className="mt-4 text-base font-semibold text-navy-700 group-hover:text-gold-600">
-              {s.title}
-            </h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-              {s.short_description}
-            </p>
-          </InteractiveLinkCard>
-        ))}
-      </div>
-      {str(c, 'link_label') && str(c, 'link_href') && (
-        <div className="mt-8">
-          <SectionLink
-            href={str(c, 'link_href')}
-            label={str(c, 'link_label')}
-            tone={tone === 'navy' ? 'navy' : 'light'}
-          />
-        </div>
-      )}
+      <ServicesShowcase
+        services={services}
+        tone={tone}
+        allServicesHref={linkHref || '/services'}
+        allServicesLabel={linkLabel || 'View All Services'}
+        showAllServicesLink={Boolean(linkLabel && linkHref)}
+      />
     </SectionShell>
   );
 }
@@ -444,12 +451,28 @@ export function UniversitiesSection({
     name: string;
     description: string;
     logo_url?: string;
-    destination?: { name: string; flag_emoji: string } | null;
+    image_url?: string;
+    city?: string;
+    study_fields?: string[];
+    website_url?: string;
+    destination?: { name: string; slug?: string; flag_emoji: string } | null;
   }[];
   settings: SiteSettings;
 }) {
   const c = section.content;
   const tone = resolveTone(section, 'white');
+  const showcaseItems = universities.slice(0, 4).map((u) => {
+    const uniWa = buildWhatsAppLink(settings, WHATSAPP_MESSAGES.university(u.name));
+    return {
+      ...u,
+      waHref: uniWa.href,
+      waConfigured: uniWa.configured,
+    };
+  });
+
+  const exploreLabel = str(c, 'link_label', 'Explore More Universities');
+  const exploreHref = str(c, 'link_href', '/universities');
+
   return (
     <SectionShell
       sectionKey={section.section_key}
@@ -457,80 +480,28 @@ export function UniversitiesSection({
       subtext={str(c, 'subtext')}
       tone={tone}
     >
-      {universities.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-navy-200 bg-white p-8 text-center text-sm text-muted-foreground">
-          Featured universities will appear here once listings are published by PENTA.
-        </p>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {universities.map((u) => {
-            const uniWa = buildWhatsAppLink(settings, WHATSAPP_MESSAGES.university(u.name));
-            return (
-              <div
-                key={u.id}
-                className="flex flex-col rounded-xl border border-navy-100 bg-white p-6 text-charcoal shadow-sm"
-              >
-                <div className="flex items-start gap-3">
-                  {u.logo_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={u.logo_url}
-                      alt={`${u.name} logo`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-11 w-11 shrink-0 rounded-lg border border-navy-100 object-contain p-1"
-                    />
-                  )}
-                  <div>
-                    <h3 className="text-lg font-semibold text-navy-700">{u.name}</h3>
-                    {u.destination && (
-                      <p className="mt-1 text-sm text-gold-600">
-                        {u.destination.name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <p className="mt-3 flex-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                  {u.description}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <Link
-                    href={`/universities/${u.slug}`}
-                    className="penta-pc-pop inline-flex items-center rounded-full border border-navy-200 px-4 py-2 text-xs font-semibold text-navy-700 transition hover:bg-navy-50"
-                  >
-                    Explore University
-                  </Link>
-                  {uniWa.configured && (
-                    <a
-                      href={uniWa.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="penta-pc-pop inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-xs font-semibold text-white transition hover:brightness-95"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                      Contact Consultant
-                    </a>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <UniversitiesShowcase universities={showcaseItems} tone={tone} />
       {str(c, 'note') && (
-        <p className={`mt-6 text-xs ${tone === 'navy' ? 'text-navy-200' : 'text-muted-foreground'}`}>
+        <p
+          className={`mt-6 text-center text-xs ${
+            tone === 'navy' ? 'text-navy-200' : 'text-muted-foreground'
+          }`}
+        >
           {str(c, 'note')}
         </p>
       )}
-      {str(c, 'link_label') && str(c, 'link_href') && (
-        <div className="mt-4">
-          <SectionLink
-            href={str(c, 'link_href')}
-            label={str(c, 'link_label')}
-            tone={tone === 'navy' ? 'navy' : 'light'}
-          />
-        </div>
-      )}
+      <div className="mt-9 flex justify-center">
+        <RectangleButtons
+          variant="launch-button"
+          mode="dark"
+          tone={tone === 'navy' ? 'gold' : 'navy'}
+          size="md"
+          href={exploreHref || '/universities'}
+          trailingIcon={<ArrowRight className="h-4 w-4" />}
+        >
+          {exploreLabel || 'Explore More'}
+        </RectangleButtons>
+      </div>
     </SectionShell>
   );
 }
@@ -546,8 +517,12 @@ export function CoursesSection({
     id: string;
     slug: string;
     name: string;
+    field?: string;
+    study_level?: string;
+    duration?: string;
     description: string;
-    icon: string;
+    icon?: string;
+    content?: Record<string, unknown>;
   }[];
 }) {
   const c = section.content;
@@ -559,31 +534,19 @@ export function CoursesSection({
       subtext={str(c, 'subtext')}
       tone={tone}
     >
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {courses.map((course) => (
-          <InteractiveLinkCard
-            key={course.id}
-            href={`/courses/${course.slug}`}
-            icon={course.icon}
-            badgeClassName="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gold-100 text-gold-700"
-            cardClassName="rounded-xl border border-navy-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-gold-300 hover:shadow-lg"
-          >
-            <h3 className="mt-4 text-base font-semibold text-navy-700 group-hover:text-gold-600">
-              {course.name}
-            </h3>
-            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-              {course.description}
-            </p>
-          </InteractiveLinkCard>
-        ))}
-      </div>
+      <CoursesShowcase courses={courses} tone={tone} />
       {str(c, 'link_label') && str(c, 'link_href') && (
-        <div className="mt-8">
-          <SectionLink
+        <div className="mt-9 flex justify-center">
+          <RectangleButtons
+            variant="launch-button"
+            mode="dark"
+            tone={tone === 'navy' ? 'gold' : 'navy'}
+            size="md"
             href={str(c, 'link_href')}
-            label={str(c, 'link_label')}
-            tone={tone === 'navy' ? 'navy' : 'light'}
-          />
+            trailingIcon={<ArrowRight className="h-4 w-4" />}
+          >
+            {str(c, 'link_label')}
+          </RectangleButtons>
         </div>
       )}
     </SectionShell>
@@ -603,12 +566,14 @@ export function ScholarshipsSection({
     title: string;
     country: string;
     university: string;
+    funding?: string;
+    funding_type?: string;
+    study_level?: string;
     deadline: string | null;
   }[];
 }) {
   const c = section.content;
   const tone = resolveTone(section, 'white');
-  const today = new Date().toISOString().slice(0, 10);
   return (
     <SectionShell
       sectionKey={section.section_key}
@@ -616,56 +581,12 @@ export function ScholarshipsSection({
       subtext={str(c, 'subtext')}
       tone={tone}
     >
-      {scholarships.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-navy-200 bg-white p-8 text-center text-sm text-muted-foreground">
-          Scholarship highlights will appear here once published. Availability and eligibility are
-          always subject to official university requirements.
-        </p>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {scholarships.slice(0, 6).map((s) => {
-            const expired = Boolean(s.deadline && s.deadline < today);
-            return (
-              <div
-                key={s.id}
-                className="flex flex-col rounded-xl border border-navy-100 bg-white p-6 text-charcoal shadow-sm"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex w-fit items-center rounded-full bg-gold-100 px-3 py-1 text-xs font-semibold text-gold-700">
-                    {s.country || 'Scholarship'}
-                  </span>
-                  {expired && (
-                    <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-                      Deadline Passed
-                    </span>
-                  )}
-                </div>
-                <h3 className="mt-3 text-base font-semibold text-navy-700">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {s.university || s.country}
-                </p>
-                <div className="mt-5">
-                  <Link
-                    href={`/scholarships/${s.slug}`}
-                    className="penta-pc-pop-link inline-flex items-center gap-1 text-sm font-semibold text-navy-700 hover:text-gold-600"
-                  >
-                    Learn More <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {str(c, 'link_label') && str(c, 'link_href') && (
-        <div className="mt-8">
-          <SectionLink
-            href={str(c, 'link_href')}
-            label={str(c, 'link_label')}
-            tone={tone === 'navy' ? 'navy' : 'light'}
-          />
-        </div>
-      )}
+      <ScholarshipsShowcase
+        scholarships={scholarships}
+        tone={tone}
+        linkHref={str(c, 'link_href', '/scholarships')}
+        linkLabel={str(c, 'link_label', 'Explore All Scholarships')}
+      />
     </SectionShell>
   );
 }
@@ -678,6 +599,10 @@ export function HowSection({ section }: { section: HomepageSection }) {
     ? (c.steps as { title: string; description: string }[])
     : [];
   const tone = resolveTone(section, 'navy');
+  const autoScrollEnabled = c.auto_scroll_enabled !== false;
+  const rawSpeed = typeof c.auto_scroll_speed === 'number' ? c.auto_scroll_speed : Number(c.auto_scroll_speed);
+  const speedSeconds = Number.isFinite(rawSpeed) && rawSpeed > 0 ? rawSpeed : 28;
+
   return (
     <SectionShell
       sectionKey={section.section_key}
@@ -685,11 +610,18 @@ export function HowSection({ section }: { section: HomepageSection }) {
       subtext={str(c, 'subtext')}
       tone={tone}
     >
-      <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {steps.map((step, i) => (
-          <li
+      <AutoScrollCarousel
+        ariaLabel="How It Works"
+        tone={tone}
+        enabled={autoScrollEnabled}
+        speedSeconds={speedSeconds}
+        fallbackGridClassName="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        items={steps.map((step, i) => (
+          <div
             key={`${step.title}-${i}`}
-            className={`rounded-xl p-6 ${
+            className={`flex flex-col rounded-xl p-6 ${
+              autoScrollEnabled ? 'w-[285px] sm:w-[320px] lg:w-[345px]' : ''
+            } ${
               tone === 'navy'
                 ? 'bg-navy-600/60'
                 : 'border border-navy-100 bg-white shadow-sm'
@@ -712,9 +644,9 @@ export function HowSection({ section }: { section: HomepageSection }) {
             >
               {step.description}
             </p>
-          </li>
+          </div>
         ))}
-      </ol>
+      />
     </SectionShell>
   );
 }
@@ -802,31 +734,12 @@ export function AiCornerSection({ section }: { section: HomepageSection }) {
       subtext={str(c, 'subtext')}
       tone={tone}
     >
-      <div className="grid gap-5 sm:grid-cols-3">
-        {items.map((item, idx) => (
-          <InteractiveLinkCard
-            key={`${item.title}-${idx}`}
-            href={item.href || '/student-corner'}
-            icon={item.icon || 'bot'}
-            badgeClassName="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-navy-700 text-gold-400"
-            cardClassName="rounded-xl border border-navy-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-gold-300 hover:shadow-lg"
-          >
-            <h3 className="mt-4 text-base font-semibold text-navy-700 group-hover:text-gold-600">
-              {item.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {item.description}
-            </p>
-          </InteractiveLinkCard>
-        ))}
-      </div>
-      <div className="mt-8">
-        <SectionLink
-          href="/student-corner"
-          label="Open Full AI Student Corner"
-          tone={tone === 'navy' ? 'navy' : 'light'}
-        />
-      </div>
+      <AiCornerShowcase
+        items={items}
+        tone={tone}
+        showFullCornerLink
+        showDisclaimerNote
+      />
     </SectionShell>
   );
 }

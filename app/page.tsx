@@ -8,6 +8,7 @@ import {
   getCourses,
   getScholarships,
   getPublishedTestimonials,
+  getTicker,
 } from '@/lib/content';
 import { getCurrentAdmin } from '@/lib/auth';
 import { buildWhatsAppLink, WHATSAPP_MESSAGES } from '@/lib/whatsapp';
@@ -65,11 +66,58 @@ export default async function HomePage({
     getHomepageSections({ previewDraft }),
     getDestinations(),
     getServices(),
-    getUniversities({ featuredOnly: true }),
+    getUniversities({ featuredOnly: true, limit: 4 }),
     getCourses(),
     getScholarships(),
     getPublishedTestimonials(),
+    // Pre-warm ticker in parallel so PublicLayout hits React cache() with zero waterfall
+    getTicker(),
   ]);
+
+  // Trim bulky JSONB detail blobs before serialising into homepage RSC/client props
+  const lightDestinations = destinations.map((d) => ({
+    id: d.id,
+    slug: d.slug,
+    name: d.name,
+    flag_emoji: d.flag_emoji,
+    image_url: d.image_url,
+    short_description: d.short_description,
+  }));
+
+  const lightServices = services.map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    title: s.title,
+    icon: s.icon,
+    short_description: s.short_description,
+    content: s.content?.expect ? { expect: s.content.expect } : undefined,
+  }));
+
+  const lightCourses = courses.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    name: c.name,
+    field: c.field,
+    study_level: c.study_level,
+    duration: c.duration,
+    description: c.description,
+    content:
+      c.content && typeof c.content.image_url === 'string'
+        ? { image_url: c.content.image_url }
+        : undefined,
+  }));
+
+  const lightScholarships = scholarships.map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    title: s.title,
+    country: s.country,
+    university: s.university,
+    funding: s.funding,
+    funding_type: s.funding_type,
+    study_level: s.study_level,
+    deadline: s.deadline,
+  }));
 
   const wa = buildWhatsAppLink(settings, WHATSAPP_MESSAGES.homepage);
   const waProps = { waHref: wa.href, waConfigured: wa.configured };
@@ -113,13 +161,13 @@ export default async function HomePage({
               <DestinationsSection
                 key={section.id}
                 section={section}
-                destinations={destinations}
+                destinations={lightDestinations}
               />
             );
           case 'why':
             return <WhySection key={section.id} section={section} />;
           case 'services':
-            return <ServicesSection key={section.id} section={section} services={services} />;
+            return <ServicesSection key={section.id} section={section} services={lightServices} />;
           case 'universities':
             return (
               <UniversitiesSection
@@ -130,13 +178,13 @@ export default async function HomePage({
               />
             );
           case 'courses':
-            return <CoursesSection key={section.id} section={section} courses={courses} />;
+            return <CoursesSection key={section.id} section={section} courses={lightCourses} />;
           case 'scholarships':
             return (
               <ScholarshipsSection
                 key={section.id}
                 section={section}
-                scholarships={scholarships}
+                scholarships={lightScholarships}
               />
             );
           case 'how':

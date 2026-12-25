@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Scholarship } from '@/lib/types';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 
 interface FormState {
   id?: string;
@@ -233,17 +234,17 @@ export default function AdminScholarshipsPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">Funding Type</label>
-              <select
+              <TransparentSelect
                 value={editing.funding_type}
                 onChange={(e) => setEditing({ ...editing, funding_type: e.target.value })}
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="">Select…</option>
                 <option value="Full Funding">Full Funding</option>
                 <option value="Partial Tuition">Partial Tuition</option>
                 <option value="Merit Award">Merit Award</option>
                 <option value="Stipend & Tuition">Stipend &amp; Tuition</option>
-              </select>
+              </TransparentSelect>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-navy-700">

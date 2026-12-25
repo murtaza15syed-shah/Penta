@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Megaphone, Save, CheckCircle2, AlertCircle } from 'lucide-react';
 import { TickerBar } from '@/components/public/ticker-bar';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
+import { TransparentSelect } from '@/components/ui/transparent-select';
 import type { TickerConfig } from '@/lib/types';
 
 export default function AdminTickerPage() {
@@ -232,7 +233,7 @@ export default function AdminTickerPage() {
               <label className="mb-1.5 block text-xs font-semibold text-navy-700">
                 Display Style
               </label>
-              <select
+              <TransparentSelect
                 value={config.display_mode}
                 onChange={(e) =>
                   setConfig((c) => ({
@@ -240,17 +241,17 @@ export default function AdminTickerPage() {
                     display_mode: e.target.value as 'scroll' | 'static',
                   }))
                 }
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="scroll">Scrolling Marquee</option>
                 <option value="static">Static Centered Banner</option>
-              </select>
+              </TransparentSelect>
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-navy-700">
                 Where to Show It
               </label>
-              <select
+              <TransparentSelect
                 value={config.scope}
                 onChange={(e) =>
                   setConfig((c) => ({
@@ -258,11 +259,11 @@ export default function AdminTickerPage() {
                     scope: e.target.value as 'all' | 'homepage',
                   }))
                 }
-                className="h-10 w-full rounded-lg border border-input bg-offwhite px-3 text-sm"
+                className="h-10 w-full rounded-lg px-3 text-sm"
               >
                 <option value="all">All Website Pages</option>
                 <option value="homepage">Homepage Only</option>
-              </select>
+              </TransparentSelect>
             </div>
           </div>
 

@@ -11,7 +11,7 @@ import {
 import { buildWhatsAppLink, WHATSAPP_MESSAGES } from '@/lib/whatsapp';
 import { PublicLayout } from '@/components/public/public-layout';
 import { PageHero } from '@/components/public/page-hero';
-import { InteractiveIconBadge } from '@/components/public/interactive-icon-badge';
+import { getCourseImageUrl } from '@/lib/course-images';
 import { RectangleButtons } from '@/components/effects/rectangle-buttons/RectangleButtons';
 
 export const revalidate = 0;
@@ -73,6 +73,7 @@ export default async function CourseDetailPage({
         title={course.name}
         subtitle={course.description}
         badge={course.study_level || 'Undergraduate & Postgraduate'}
+        imageUrl={getCourseImageUrl(course)}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Courses', href: '/courses' },
@@ -109,16 +110,9 @@ export default async function CourseDetailPage({
         <div className="container-penta grid gap-8 lg:grid-cols-3">
           <div className="space-y-8 lg:col-span-2">
             <div className="rounded-2xl border border-navy-100 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex items-center gap-3">
-                <InteractiveIconBadge
-                  name={course.icon}
-                  badgeClassName="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gold-100 text-gold-700"
-                  iconClassName="h-6 w-6"
-                />
-                <div>
-                  <h2 className="text-2xl font-semibold text-navy-700">Programme Overview</h2>
-                  <p className="text-sm text-muted-foreground">{course.field}</p>
-                </div>
+              <div>
+                <h2 className="text-2xl font-semibold text-navy-700">Programme Overview</h2>
+                <p className="text-sm text-muted-foreground">{course.field}</p>
               </div>
               <p className="mt-5 text-base leading-relaxed text-charcoal">
                 {overview || course.description}
